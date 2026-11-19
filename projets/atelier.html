@@ -417,7 +417,7 @@ function liste() {
 }
 
 // ---------- panneau ----------
-const fmt = (x, n = 1) => { x = val(x); return x == null || Number.isNaN(+x) ? '?' : ((+(+x).toFixed(n)) || 0).toLocaleString('fr-FR'); };
+const fmt = (x, n = 1) => { x = val(x); return x == null || Number.isNaN(+x) ? '?' : ((+(+x).toFixed(n)) || 0).toLocaleString(window.KLOC || 'fr-FR'); };
 const CHAMPS = [['diametre_m', 'Diamètre (m)'], ['longueur_m', 'Longueur (m)'], ['largeur_m', 'Largeur (m)'], ['hauteur_m', 'Hauteur (m)'], ['rayon_m', 'Rayon (m)'], ['diametre_anneau_m', 'Ø de l\'anneau (m)'],['couverture_m', 'Couverture (m)'], ['talus_deg', 'Talus (°)']];
 
 // Un élément rigide voyage tel quel : Ø de son empreinte (ou du cylindre couché) et longueur dans la coiffe

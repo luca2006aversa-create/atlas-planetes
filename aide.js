@@ -13,6 +13,8 @@
     'background:#161616;color:#f2ede4;border:1px solid #4d4d4d;border-radius:12px;padding:14px 16px;font:13.5px/1.5 Inter,"Segoe UI",system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)}' +
     '.kb-intro h2{margin:0 0 8px;font-size:16px;color:#f2ede4;padding-right:24px}.kb-intro h3{margin:10px 0 2px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#e4572e}' +
     '.kb-intro p{margin:0}.kb-intro .x{position:absolute;right:8px;top:8px;border:0;background:none;color:#a8a8a8;font-size:18px;cursor:pointer;line-height:1}' +
+    '.kb-voix{display:grid;gap:6px;margin:0 0 4px}.kb-voix div{border-radius:8px;padding:7px 10px;background:#262626;font-size:13px}.kb-voix .arc{background:#f2ede4;color:#141414}' +
+    '.kb-voix b{display:block;font:600 10px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a8a8a8;margin-bottom:2px}.kb-voix .arc b{color:#b3401f}' +
     '.kb-intro .pied{margin-top:12px;color:#a8a8a8;font-size:12px}' +
     '.kb-q{display:inline-grid;place-items:center;width:17px;height:17px;margin-left:6px;border-radius:50%;border:1px solid currentColor;background:none;color:inherit;font:600 11px/1 Inter,system-ui,sans-serif;cursor:pointer;opacity:.6;vertical-align:middle;padding:0;text-transform:none;letter-spacing:0}' +
     '.kb-q:hover,.kb-q[aria-expanded=true]{opacity:1;color:#e4572e}' +
@@ -36,6 +38,7 @@
       var P = A.pages[cle()]; if (!P) return;
       panneau = document.createElement('aside'); panneau.className = 'kb-intro'; panneau.setAttribute('aria-label', 'Comprendre cette page');
       panneau.innerHTML = '<button class="x" aria-label="Fermer">×</button><h2>' + P.titre + '</h2>' +
+        (P.architecte ? '<div class="kb-voix"><div><b>L\'ingénieur demande</b>' + P.ingenieur + '</div><div class="arc"><b>L\'architecte ajoute</b>' + P.architecte + '</div></div>' : '') +
         '<h3>À quoi ça sert</h3><p>' + P.sert + '</p><h3>Comment lire</h3><p>' + P.lire + '</p><h3>Ce qu\'on en tire</h3><p>' + P.tire + '</p>' +
         '<p class="pied">Un petit « ? » à côté d\'un titre explique ce titre. Ce panneau se rouvre avec « ? Comprendre ».</p>';
       panneau.querySelector('.x').onclick = fermer;

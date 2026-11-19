@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kibsu · habiter</title>
+<link rel="icon" type="image/png" href="../logo-d.png">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--papier); color: var(--encre); font: 15px/1.55 var(--sans); }
+  main { max-width: 900px; margin: 0 auto; padding: 22px 16px 70px; }
+  .sur { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--encre-2); }
+  h1 { font-size: clamp(24px, 4vw, 34px); line-height: 1.15; margin: 4px 0 8px; }
+  .chapo { font-size: 16px; color: var(--encre-2); max-width: 690px; margin: 0 0 10px; }
+  .these { border-left: 4px solid var(--vif); padding: 6px 0 6px 14px; margin: 14px 0 18px; font-size: 18px; font-weight: 600; max-width: 660px; }
+  .fil { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; margin: 0 0 26px; position: sticky; top: var(--kb-h, 78px); background: var(--papier); padding: 8px 0; z-index: 5; border-bottom: 1px solid var(--trait); }
+  .fil a { flex: none; white-space: nowrap; font-size: 12.5px; text-decoration: none; color: var(--encre); background: var(--blanc); border: 1px solid var(--trait); border-radius: 999px; padding: 3px 10px; }
+  .fil a b { color: var(--vif); margin-right: 4px; } .fil a:hover { border-color: var(--vif); }
+  .etape { display: grid; grid-template-columns: 44px 1fr; gap: 0 14px; margin: 0 0 38px; scroll-margin-top: 140px; }
+  .num { width: 40px; height: 40px; border-radius: 50%; background: var(--encre); color: #fff; display: grid; place-items: center; font: 700 17px var(--sans); }
+  .etape h2 { margin: 6px 0 2px; font-size: 21px; }
+  .question { color: var(--vif); font-weight: 600; margin: 0 0 6px; font-size: 14px; }
+  .corps { grid-column: 2; min-width: 0; } .corps > p { margin: 0 0 8px; max-width: 700px; }
+  .bloc { background: var(--blanc); border: 1px solid var(--trait); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+  .bloc h3 { margin: 0 0 6px; font: 600 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--encre-2); }
+  /* faits sourcés */
+  .fait { display: grid; grid-template-columns: 18px 1fr; gap: 6px; font-size: 13.5px; padding: 4px 0; }
+  .fait i { font-style: normal; color: var(--vif); } .fait a { color: var(--encre-2); font-size: 12px; }
+  /* barres de comparaison */
+  .lg { display: grid; grid-template-columns: minmax(120px, 210px) 1fr auto; gap: 8px; align-items: center; font-size: 13px; padding: 3px 0; }
+  .lg .b { height: 10px; border-radius: 5px; background: var(--papier-2); overflow: hidden; } .lg .b i { display: block; height: 100%; background: var(--encre); }
+  .lg .b i.vif { background: var(--vif); } .lg .v { font: 12px var(--mono); color: var(--encre-2); white-space: nowrap; }
+  .chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .chiffre b { display: block; font: 700 24px var(--sans); line-height: 1.1; } .chiffre span { font-size: 12px; color: var(--encre-2); }
+  .note { font-size: 12.5px; color: var(--encre-2); margin: 6px 0 0; }
+  /* les deux voix */
+  .voix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+  .voix div { border-radius: 12px; padding: 10px 12px; font-size: 13.5px; }
+  .voix b { display: block; font: 600 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 3px; }
+  .v-ing { background: var(--papier-2); } .v-arc { background: var(--encre); color: #fff; } .v-arc b { color: #f2b29c; }
+  .aller { display: inline-block; font-weight: 600; font-size: 13.5px; color: var(--encre); text-decoration: none; border-bottom: 2px solid var(--vif); }
+  .aller:hover { color: var(--vif); }
+  /* la trace */
+  .paires { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .paire { background: var(--blanc); border: 1px solid var(--trait); border-radius: 12px; padding: 12px 14px; font-size: 13.5px; }
+  .paire h4 { margin: 0 0 4px; font-size: 15px; } .paire p { margin: 0 0 6px; }
+  .tenue { display: inline-block; font: 600 10.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; }
+  .t-ok { background: #dcefdc; color: #1f6b2b; } .t-img { background: #eee9da; color: #6b5c1f; }
+  @media (max-width: 560px) { .etape { grid-template-columns: 1fr; } .corps { grid-column: 1; } .voix { grid-template-columns: 1fr; } }
+</style>
+<script src="../nav.js" defer></script>
+</head>
+<body>
+<main>
+  <div class="sur">Étude · novembre 2026</div>
+  <h1>Habiter : ce que l'espace fait aux gens</h1>
+  <p class="chapo">Un habitat lunaire n'est pas seulement une coque qui tient la pression. Des personnes vont y dormir, y travailler et s'y supporter pendant des semaines. Cette étude rassemble ce que l'on sait de la vie en milieu fermé, et regarde ce que cela change dans le dessin.</p>
+  <p class="these">L'ingénieur demande : « peut-on y survivre ? » L'architecte ajoute : « peut-on y vivre, et y rester soi-même ? »</p>
+  <nav class="fil" id="fil" aria-label="Chapitres"></nav>
+  <div id="etapes"><p class="note">Calcul…</p></div>
+  <p class="note">● lu dans la source · ◇ source secondaire (communiqué, encyclopédie, extrait) : à confirmer dans l'article d'origine. Les chiffres « dans le projet » sont calculés à partir de la fiche. Relevé complet des sources : dossier <code>refonte/travail/habiter-*.md</code>.</p>
+</main>
+
+<script type="module">
+import { controler, val } from '../projets/controle.js';
+
+let MEMS = {}, ACTIVE = null;
+try { MEMS = JSON.parse(localStorage.getItem('kibsu-fiches')) || {}; ACTIVE = localStorage.getItem('kibsu-fiche'); } catch (e) { /* pas de mémoire */ }
+const fiche = ACTIVE || 'pole-sud-esquisse.json';
+const jsn = u => fetch(u).then(r => r.json());
+const [F0, R, PLAN] = await Promise.all([jsn('../projets/' + fiche), jsn('../projets/regles.json'), jsn('../etude/donnees/plan.json')]);
+const F = MEMS[fiche] || F0;
+let res = []; try { res = controler(F, R, { fiche }); } catch (e) { console.warn(e); }
+const regle = id => res.find(x => x.id === id) || {};
+const VOL = regle('VOL-1'), SER = regle('SER-1');
+const fonctions = F.programme.fonctions || [];
+const heures = motif => val((fonctions.find(f => motif.test(f.nom)) || {}).h_jour);
+const equipage = val(F.programme.equipage), jours = val(F.programme.duree_jours);
+const mods = F.elements.filter(e => e.pressurise && e.forme?.type === 'cylindre' && e.type !== 'sas');
+const h = PLAN.habitat;
+
+const fr = (x, d = 1) => x == null ? '—' : Number(x).toLocaleString('fr-FR', { maximumFractionDigits: d });
+const fait = (s, texte, source, url) => `<div class="fait"><i title="${s === '●' ? 'lu dans la source' : 'source secondaire'}">${s}</i><span>${texte} <a href="${url}" target="_blank" rel="noopener">${source}</a></span></div>`;
+const barre = (nom, v, max, unite, vif) => `<div class="lg"><span>${nom}</span><span class="b"><i class="${vif ? 'vif' : ''}" style="width:${Math.max(1.5, Math.min(100, 100 * v / max))}%"></i></span><span class="v">${fr(v)} ${unite}</span></div>`;
+const chiffre = (v, u, nom) => `<div class="chiffre"><b>${v}<small style="font-size:13px;font-weight:600"> ${u}</small></b><span>${nom}</span></div>`;
+const voix = (ing, arc) => `<div class="voix"><div class="v-ing"><b>L'ingénieur demande</b>${ing}</div><div class="v-arc"><b>L'architecte ajoute</b>${arc}</div></div>`;
+
+const volMax = Math.max(60, VOL.valeur || 0);
+const ETAPES = [
+  ['Le volume', 'Combien d\'espace faut-il à une personne ?', `
+    <p>Trop peu d'espace use les gens ; trop d'espace coûte de la masse à envoyer et de la matière à déplacer. Le bon volume dépend de la durée : on supporte une cabine étroite trois jours, pas trois mois.</p>
+    <div class="bloc"><h3>Ce que l'on sait</h3>
+      ${fait('◇', 'Pour une longue mission d\'exploration, un groupe d\'experts de la NASA retient un minimum de 25 m³ habitables par personne (6 équipiers, 30 mois).', 'NASA, Net Habitable Volume, 2014', 'https://ntrs.nasa.gov/api/citations/20140016951/downloads/20140016951.pdf')}
+      ${fait('●', 'La Station spatiale internationale offre 388 m³ habitables pour 7 personnes en moyenne, soit environ 55 m³ chacune (division faite ici).', 'NASA, Space Station Facts and Figures', 'https://www.nasa.gov/international-space-station/space-station-facts-and-figures/')}
+      ${fait('◇', 'Sur l\'ensemble des vols habités, le volume par personne continue d\'augmenter avec la durée de la mission : il ne plafonne pas.', 'Cohen, Testing the Celentano Curve, 2008', 'https://saemobilus.sae.org/content/2008-01-2027')}
+    </div>
+    <div class="bloc"><h3>Dans le projet</h3>
+      ${barre('Tendance pour ' + jours + ' jours', VOL.seuil, volMax, 'm³/pers.')}${barre('Minimum longue mission', 25, volMax, 'm³/pers.')}${barre('Station spatiale', 55, volMax, 'm³/pers.')}${barre('Le projet', VOL.valeur, volMax, 'm³/pers.', true)}
+      <p class="note">${VOL.detail || ''}. Le projet est très au-dessus des repères : c'est confortable, mais chaque mètre cube en trop est de la masse à envoyer et de la butte à construire. Question ouverte : faut-il des modules plus petits, ou assumer ce volume pour un séjour plus long ?</p></div>
+    ${voix('Quel est le volume minimal pour tenir la durée ?', 'Comment ce volume est-il découpé ? Dix mètres cubes d\'un seul tenant ne valent pas dix mètres cubes en couloir.')}
+    <a class="aller" href="../projets/controle.html">Voir la règle du volume dans les Contrôles →</a>`],
+  ['L\'intimité et le groupe', 'Comment vivre à ' + equipage + ' sans se fuir ni se subir ?', `
+    <p>En milieu fermé, on ne choisit ni ses voisins ni ses distances. L'espace doit donc offrir deux choses contraires : un endroit pour être seul, et un endroit pour être ensemble.</p>
+    <div class="bloc"><h3>Ce que l'on sait</h3>
+      ${fait('●', 'Mars-500 : six hommes enfermés 520 jours. On a compté 41 conflits avec le centre de contrôle, contre 8 entre équipiers : la tension se retourne d\'abord vers l\'extérieur.', 'Basner et al., PLOS ONE, 2014', 'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0093298')}
+      ${fait('◇', 'À la base antarctique Concordia (12 personnes, 10 mois), plus de contacts fréquents va de pair avec plus de conflits et de méfiance : être souvent ensemble n\'est pas être soutenu.', 'PNAS, 2026 (communiqué)', 'https://www.eurekalert.org/news-releases/1129357')}
+      ${fait('◇', 'La NASA classe l\'isolement et le confinement prolongés parmi les risques pour le comportement ; la vie privée y est présentée comme une priorité (notre lecture de la page).', 'NASA, Human Research Program', 'https://www.nasa.gov/reference/risk-of-behavioral-changes-and-psychiatric-disorders/')}
+      ${fait('◇', 'Sur la Station spatiale, des cabines individuelles donnent à chacun un espace pour dormir, travailler et s\'isoler.', 'Fairburn, étude des cabines de l\'ISS (résumé)', 'https://eprints.lancs.ac.uk/id/eprint/151533')}
+      <div class="lg" style="margin-top:8px"><span>Conflits avec le sol</span><span class="b"><i class="vif" style="width:100%"></i></span><span class="v">41</span></div>
+      <div class="lg"><span>Conflits entre équipiers</span><span class="b"><i style="width:${100 * 8 / 41}%"></i></span><span class="v">8</span></div>
+    </div>
+    <div class="bloc"><h3>Dans le projet</h3>
+      <div class="chiffres">${chiffre(mods.length, 'modules', 'un pour dormir, un pour vivre, un pour travailler')}${chiffre(fr(heures(/dormir/i)), 'h/j', 'dans le module de nuit')}${chiffre(fr(heures(/manger|réunir/i)), 'h/j', 'dans le module commun')}</div>
+      <p class="note">La séparation calme / commun / travail est faite par module : on change de pièce pour changer d'activité. Les cabines individuelles ne sont pas encore dessinées.</p></div>
+    ${voix('Combien de couchettes, combien de postes de travail ?', 'Où peut-on fermer une porte ? Où se croise-t-on sans l\'avoir décidé ? Où est la table ?')}
+    <a class="aller" href="../projets/atelier.html">Voir les modules dans l'atelier →</a>`],
+  ['Le dehors', 'À quoi sert une fenêtre ?', `
+    <p>Sur la Lune, une fenêtre est un trou dans la protection. Pourtant presque tous les projets en veulent une. Ici il faut être honnête : on a surtout des témoignages, peu de mesures.</p>
+    <div class="bloc"><h3>Ce que l'on sait</h3>
+      ${fait('●', 'La Station spatiale a reçu en 2010 une coupole d\'observation à 7 hublots, tournée vers la Terre.', 'ESA, Cupola', 'https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/International_Space_Station/Cupola')}
+      ${fait('◇', 'La NASA présente les fenêtres comme un moyen de réduire la monotonie d\'un long séjour confiné (notre lecture de la page).', 'NASA, Human Research Program', 'https://www.nasa.gov/reference/risk-of-behavioral-changes-and-psychiatric-disorders/')}
+      ${fait('◇', 'Ne plus voir la Terre (« Earth out of view ») est listé par la NASA parmi les difficultés des missions lointaines. Aucune étude trouvée ne mesure l\'effet d\'une vue sur la Terre : ce sont des récits d\'astronautes.', 'NASA, Behavioral Challenges of a Mars Mission', 'https://ntrs.nasa.gov/api/citations/20240010442/downloads/Behavioral%20Challenges%20of%20a%20Mars%20Mission.pdf')}
+    </div>
+    <div class="bloc"><h3>Dans le projet</h3>
+      <div class="chiffres">${chiffre(h.terre, '%', 'du temps, la Terre est visible depuis le site')}${chiffre('1', 'fente', 'dans la butte : la fenêtre-Terre')}</div>
+      <p class="note">Depuis le pôle sud, la Terre reste basse sur l'horizon, toujours du même côté. Le projet taille une seule fente dans la butte, exactement dans cette direction. C'est le point faible de la protection contre les radiations : un choix assumé, placé dans la pièce commune et pas dans celle où l'on dort.</p></div>
+    ${voix('Combien de protection perd-on avec une ouverture ?', 'Que regarde-t-on, depuis quelle pièce, et à quel moment de la journée ?')}
+    <a class="aller" href="../projets/rayons.html">Voir ce que coûte la fenêtre (Radiations) →</a>`],
+  ['La lumière et le temps', 'Comment garder un jour et une nuit ?', `
+    <p>Au pôle sud de la Lune, le soleil ne se lève pas et ne se couche pas : il tourne autour de l'horizon en 29,5 jours. Et sous une butte, on ne le voit pas. Le corps, lui, attend toujours un jour de 24 heures.</p>
+    <div class="bloc"><h3>Ce que l'on sait</h3>
+      ${fait('◇', 'En vol, les astronautes dorment environ 6 heures par nuit, alors que la NASA en prévoit 8,5.', 'Barger et al., Lancet Neurology, 2014', 'https://doi.org/10.1016/S1474-4422(14)70122-X')}
+      ${fait('◇', 'Pendant l\'hivernage à Concordia, le sommeil et l\'humeur se dégradent dans la nuit polaire, puis remontent au retour du soleil.', 'Frontiers in Psychology, 2018 (communiqué)', 'https://www.frontiersin.org/news/2019/02/05/antarctic-researchers-enter-a-state-of-psychological-hibernation-study-finds')}
+      ${barre('Sommeil prévu', 8.5, 9, 'h')}${barre('Sommeil réel en vol', 6, 9, 'h', true)}
+    </div>
+    <div class="bloc"><h3>Dans le projet</h3>
+      <div class="chiffres">${chiffre(h.soleil, '%', 'du temps, le site est au soleil')}${chiffre(fr(heures(/dormir/i)), 'h/j', 'prévues dans le module de nuit')}</div>
+      <p class="note">Le soleil sert à l'énergie, pas au rythme de vie : enterré, l'habitat ne reçoit pas de lumière du jour. C'est donc l'éclairage intérieur qui doit fabriquer le matin et le soir. Il n'est pas encore étudié dans le projet.</p></div>
+    ${voix('Quelle puissance d\'éclairage, quelle consommation ?', 'Quelle lumière à quelle heure, et dans quelle pièce ? Le module de nuit doit-il être plus sombre et plus bas ?')}
+    <a class="aller" href="../etude/">Voir la course du soleil dans l'étude du pôle sud →</a>`],
+  ['Le vivant', 'Pourquoi une serre si elle ne nourrit pas ?', `
+    <p>La serre du projet ne rend pas l'équipage autonome : elle donne des salades. Sa raison d'être est aussi ailleurs : s'occuper de quelque chose qui pousse.</p>
+    <div class="bloc"><h3>Ce que l'on sait</h3>
+      ${fait('●', 'Sur la Station spatiale, la NASA étudie si le jardinage aide à supporter l\'isolement. Résultats encore préliminaires ; aucun astronaute interrogé ne jugeait ce travail inutile.', 'NASA, 2021', 'https://www.nasa.gov/humans-in-space/can-space-gardening-help-astronauts-cope-with-isolation/')}
+      ${fait('◇', 'Dans la serre EDEN ISS, en Antarctique, les 9 hivernants interrogés rapportent un effet positif sur leur moral.', 'DLR, EDEN ISS, 2019', 'https://doi.org/10.1007/978-3-030-20503-4_71')}
+    </div>
+    <div class="bloc"><h3>Dans le projet</h3>
+      <div class="chiffres">${chiffre(fr(SER.valeur), 'm²', 'de culture dans la serre')}${chiffre(fr(heures(/cultiver/i)), 'h/j', 'passées à cultiver')}</div>
+      <p class="note">${SER.detail || ''}. La serre est rattachée au module commun : on passe devant, on la voit en mangeant.</p></div>
+    ${voix('Combien de mètres carrés, combien de kilowatts ?', 'Où la placer pour qu\'on la voie tous les jours, sans qu\'elle devienne une corvée de plus ?')}
+    <a class="aller" href="../projets/controle.html">Voir la règle de la serre dans les Contrôles →</a>`],
+  ['La trace', 'Qu\'est-ce que les premières villes ont à voir avec la Lune ?', `
+    <p><b>Kibsu</b> est un mot akkadien, la langue des premières villes de Mésopotamie : il veut dire « traces, pas ». S'installer quelque part pour la première fois pose toujours les mêmes questions. Ce parallèle est le nôtre : aucun historien ne relie Ur à la Lune. Il sert à montrer que le rôle de l'architecte est ancien, et à chaque fois on dit s'il tient vraiment.</p>
+    <div class="bloc"><h3>Ce que l'on sait</h3>
+      ${fait('●', 'Kibsu : « traces, pas ». Ašru : « lieu, site ».', 'Chicago Assyrian Dictionary, vol. K (1971) et A/II (1968)', 'https://archive.org/download/Assyrian_cad/cad_k.pdf')}
+      ${fait('●', 'Vers 2120 av. J.-C., le prince Gudea se fait représenter assis, un plan d\'édifice sur les genoux, avec un stylet et une règle graduée : la statue dite « l\'architecte au plan ».', 'Louvre, AO 2', 'https://collections.louvre.fr/ark:/53355/cl010119540')}
+      ${fait('●', 'À Ur, la maison est bâtie autour d\'une cour sur laquelle s\'ouvrent toutes les pièces ; au rez-de-chaussée, aucune fenêtre ne donne sur la rue.', 'Woolley, Excavations at Ur, chap. VII', 'https://www.fadedpage.com/books/20181186/20181186.txt')}
+      ${fait('●', 'Les murs d\'Ur sont en briques de terre moulées près du chantier ; les façades sont aussi en brique cuite.', 'Woolley, Excavations at Ur, chap. I et VII', 'https://www.fadedpage.com/books/20181186/20181186.txt')}
+      ${fait('●', 'Le mois babylonien commence le soir où l\'on voit le premier croissant de Lune ; il dure 29 ou 30 jours.', 'P. J. Huber, Dating by Month-Lengths Revisited', 'https://www.edition-topoi.org/download_pdf/bsa_044_03.pdf')}
+    </div>
+    <div class="paires">
+      <div class="paire"><h4>Le plan avant le mur</h4><p>Gudea tient un plan : avant de bâtir, quelqu'un décide de la forme. Sur la Lune aussi, le diamètre d'un module ou la place d'une ouverture se décident très tôt et ne se corrigent plus.</p><span class="tenue t-ok">parallèle solide</span></div>
+      <div class="paire"><h4>La maison tournée vers l'intérieur</h4><p>À Ur, on ferme sur la rue et on ouvre sur la cour. L'habitat lunaire se ferme sur le dehors et s'ouvre par un seul endroit choisi : la fenêtre-Terre.</p><span class="tenue t-ok">solide pour la forme</span></div>
+      <div class="paire"><h4>S'installer près de l'eau</h4><p>Les premières villes naissent le long des fleuves et des canaux. Le site lunaire est choisi à quelques kilomètres de la glace. Dans les deux cas l'eau décide du lieu, même si un fleuve n'est pas un gisement.</p><span class="tenue t-ok">solide pour le rôle</span></div>
+      <div class="paire"><h4>Bâtir avec le sol d'ici</h4><p>Terre moulée là-bas, régolithe ici : on construit lourd avec ce qu'on a sous les pieds. Mais la brique crue demande de l'eau et de la paille, que le régolithe n'a pas.</p><span class="tenue t-img">image, pas une technique</span></div>
+      <div class="paire"><h4>Compter le temps avec la Lune</h4><p>Les Babyloniens guettaient le premier croissant pour commencer le mois. Une belle boucle : on ira vivre sur l'astre qui servait de calendrier.</p><span class="tenue t-img">image, pas une leçon</span></div>
+    </div>
+    ${voix('Peut-on s\'y poser et y tenir ?', 'Quelle trace laisse-t-on, et pour qui ? Un premier habitat fixe des habitudes pour ceux qui suivront.')}
+    <a class="aller" href="../projets/resume.html">Voir comment le projet y répond (Résumé) →</a>`]
+];
+
+document.getElementById('fil').innerHTML = ETAPES.map((e, i) => `<a href="#e${i + 1}"><b>${i + 1}</b>${e[0]}</a>`).join('');
+document.getElementById('etapes').innerHTML = ETAPES.map((e, i) => `<section class="etape" id="e${i + 1}"><div class="num">${i + 1}</div><div><h2>${e[0]}</h2><p class="question">${e[1]}</p></div><div class="corps">${e[2]}</div></section>`).join('');
+</script>
+</body>
+</html>

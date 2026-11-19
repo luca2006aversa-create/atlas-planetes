@@ -10,7 +10,7 @@ const versXY = (lat, lon) => {
 };
 const rhoDe = (lat) => 2 * R * Math.tan(((90 + lat) * Math.PI) / 360);
 const LL = ([x, y]) => L.latLng(y, x);
-const fr = (v, d = 0) => Number(v).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fr = (v, d = 0) => Number(v).toLocaleString(window.KLOC || 'fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const latTxt = (la, lo) => `${fr(Math.abs(la), 2)}° S, ${fr(Math.abs(lo), 2)}° ${lo < 0 ? 'O' : 'E'}`;
 
 const [meta, uai, large, plan, hab, prox, cplan] = await Promise.all(['etude.json', 'formations.json', 'large.json', 'plan.json', 'habitat.json', 'proximite.json', 'courbes_plan.json']

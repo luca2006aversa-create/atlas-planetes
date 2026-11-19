@@ -25,6 +25,15 @@
   .haut b { font-size: 22px; letter-spacing: .5px; }
   h1 { font-size: clamp(26px, 5vw, 44px); line-height: 1.1; margin: 0 0 6px; font-weight: 700; }
   .sous { color: var(--gris); max-width: 620px; margin: 0 0 26px; font-size: 16px; }
+  .voix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 620px; margin: 0 0 14px; }
+  .voix div { border-radius: 12px; padding: 10px 14px; background: #ffffff14; font-size: 17px; font-weight: 600; }
+  .voix .arc { background: var(--craie); color: #141414; }
+  .voix b { display: block; font: 600 10.5px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--gris); margin-bottom: 2px; } .voix .arc b { color: #b3401f; }
+  .nom { color: var(--gris); font-size: 13.5px; margin: 0 0 22px; max-width: 620px; } .nom b { color: var(--craie); }
+  /* sceau du nom : le signe 𒀭, polices déjà sur Windows (Segoe UI Historic) ou à installer (Noto), sans CDN */
+  .sceau { display: flex; align-items: center; gap: 14px; margin: 0 0 22px; max-width: 620px; } .sceau .nom { margin: 0; }
+  .cuneiforme { font-family: "Segoe UI Historic", "Noto Sans Cuneiform", sans-serif; font-size: 38px; line-height: 1; color: var(--vif); flex: none; cursor: default; }
+  @media (max-width: 480px) { .voix { grid-template-columns: 1fr; } }
   /* le fil : explorer → étudier → concevoir → comparer */
   .fil { display: flex; flex-wrap: wrap; gap: 6px 4px; align-items: center; margin: 0 0 22px; font-size: 13px; color: var(--gris); }
   .fil span { background: #ffffff12; border-radius: 999px; padding: 4px 10px; color: var(--craie); }
@@ -57,10 +66,14 @@
 <div class="ciel" aria-hidden="true"><svg viewBox="-600 -600 1200 1200" id="sys"></svg></div>
 
 <main>
-  <h1>Du système solaire<br>à l'habitat lunaire</h1>
-  <p class="sous">Kibsu part du ciel et arrive à un projet d'architecture : on explore le système solaire, on étudie un site, on dessine un habitat, on le compare à ce qui existe.</p>
+  <h1>Pourquoi un architecte<br>sur la Lune ?</h1>
+  <p class="sous">Les ingénieurs savent y aller. Il reste à savoir y vivre. Kibsu suit un projet d'habitat au pôle sud de la Lune et montre, à chaque étape, ce que le regard de l'architecte change.</p>
+  <div class="voix"><div><b>L'ingénieur demande</b>Peut-on s'y poser ?</div><div class="arc"><b>L'architecte ajoute</b>Peut-on y rester ?</div></div>
+  <!-- sceau : le signe cunéiforme 𒀭 (AN / DINGIR, U+1202D, « ciel, étoile, dieu »), aussi logo d'Eduba. Hors du <p> pour que la traduction (i18n.js) retrouve la phrase telle quelle -->
+  <div class="sceau"><span class="cuneiforme" translate="no" role="img" aria-label="Signe cunéiforme AN : ciel, étoile" title="𒀭 AN · DINGIR : « ciel, étoile »">𒀭</span>
+  <p class="nom"><b>Kibsu</b> : « traces, pas » en akkadien, la langue des premières villes. Chaque installation commence par un premier pas.</p></div>
 
-  <div class="fil" aria-label="Le fil du site"><span>Explorer</span><i>→</i><span>Étudier</span><i>→</i><span>Concevoir</span><i>→</i><span>Comparer</span></div>
+  <div class="fil" aria-label="Le fil du site"><span>Lire le site</span><i>→</i><span>Comprendre ceux qui y vivront</span><i>→</i><span>Dessiner l'habitat</span><i>→</i><span>Le vérifier</span><i>→</i><span>Le comparer</span></div>
 
   <a class="deux-min" href="../projets/resume.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span><b>Comprendre le projet en 2 minutes</b> · le résumé en six étapes, de l'étude du site à l'habitat</span><i>→</i></a>
 
@@ -96,12 +109,9 @@ const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 
 // [titre, couleur, icône, phrase, lien, [[icône, onglet, ce qu'on y fait, lien], …]]
 const PARTIES = [
-  ['Explorer', '#f2c14e', 'systeme', 'Le ciel, les astres, les missions', '../index.html?vue=systeme', [
-    ['systeme', 'Système', 'Les planètes sur leurs orbites, à n\'importe quelle date. Faire défiler le temps.', '../index.html?vue=systeme'],
-    ['globe', 'Planètes', 'Un globe en 3D de chaque corps, avec son relief.', '../index.html?vue=globe'],
-    ['fusee', 'Missions', 'Les sondes en vol et les lieux d\'atterrissage, par décennie et par agence.', '../index.html?vue=missions']]],
-  ['Études', '#8fb8d9', 'lune', 'Choisir un site, chiffres à l\'appui', '../etude/', [
-    ['lune', 'Étude du pôle sud de la Lune', 'Relief, soleil, ombre et glace, vue sur la Terre : où poser un habitat ? Une page à lire du haut en bas, avec des cartes.', '../etude/']]],
+  ['Études', '#8fb8d9', 'lune', 'Lire le site, comprendre ceux qui y vivront', '../etude/', [
+    ['lune', 'Étude du pôle sud de la Lune', 'Relief, soleil, ombre et glace, vue sur la Terre : où poser un habitat ? Une page à lire du haut en bas, avec des cartes.', '../etude/'],
+    ['main', 'Habiter', 'Ce que l\'espace fait aux gens : volume, intimité, fenêtre, lumière, plantes. Et le fil qui relie les premières villes à la Lune.', '../habiter/']]],
   ['Projet', '#e4572e', 'cube', 'L\'habitat de crête, du site au détail', '../projets/site3d.html', [
     ['cube', '3D', 'Le site en 3D avec le soleil et la Terre qui bougent. Le plus visuel : on commence ici.', '../projets/site3d.html'],
     ['carte', 'Résumé', 'Tout le projet en six étapes : le site, le programme, la forme, la protection, les contrôles, où on en est.', '../projets/resume.html'],
@@ -110,7 +120,11 @@ const PARTIES = [
     ['coche', 'Contrôles', 'Les règles de conception : ce qui est bon (✓), mauvais (✗) ou à vérifier (?).', '../projets/controle.html'],
     ['rayon', 'Radiations', 'Le ciel vu de l\'intérieur : où la butte protège, où elle protège moins.', '../projets/rayons.html']]],
   ['Références', '#9bc19a', 'livre', 'Ce qui existe déjà, du réel à la fiction', '../references/', [
-    ['livre', 'Références', 'Une bibliothèque d\'habitats et de projets, classés par forme et par thème, pour s\'inspirer et comparer.', '../references/']]]
+    ['livre', 'Références', 'Une bibliothèque d\'habitats et de projets, classés par forme et par thème, pour s\'inspirer et comparer.', '../references/']]],
+  ['Explorer', '#f2c14e', 'systeme', 'Le décor : le ciel, les astres, les missions', '../index.html?vue=systeme', [
+    ['systeme', 'Système', 'Les planètes sur leurs orbites, à n\'importe quelle date. Faire défiler le temps.', '../index.html?vue=systeme'],
+    ['globe', 'Planètes', 'Un globe en 3D de chaque corps, avec son relief.', '../index.html?vue=globe'],
+    ['fusee', 'Missions', 'Les sondes en vol et les lieux d\'atterrissage, par décennie et par agence.', '../index.html?vue=missions']]]
 ];
 
 document.getElementById('parties').innerHTML = PARTIES.map(([nom, c, ico, phrase, lien, ongs], i) => `
@@ -122,7 +136,7 @@ document.getElementById('parties').innerHTML = PARTIES.map(([nom, c, ico, phrase
 
 document.getElementById('a1').innerHTML = ic('fleche') + 'La barre du haut est la même partout : une partie, puis un onglet. « ? Comprendre » explique chaque page.';
 document.getElementById('a2').innerHTML = ic('main') + 'Glisser pour tourner, molette pour zoomer.';
-document.getElementById('a3').innerHTML = ic('temps') + 'Cliquer sur « Kibsu » en haut à gauche ramène à cette page.';
+document.getElementById('a3').innerHTML = ic('temps') + 'L\'onglet « Accueil » (ou le logo Kibsu) ramène à cette page. L\'icône globe change la langue.';
 
 // fond : les 8 planètes sur leurs orbites (échelle d'illustration, pas à l'échelle)
 const PL = [['#a39a8f', 3, 60, 88], ['#e3c58f', 5, 95, 225], ['#6fa8dc', 5.5, 135, 365], ['#d98f6c', 4, 175, 687], ['#d9b48f', 14, 255, 1500], ['#e3cf9b', 12, 330, 2400], ['#c9cfcc', 8, 410, 3800], ['#8d8dd9', 8, 480, 5200]];

@@ -25,6 +25,11 @@
   .etape p { margin: 0 0 8px; max-width: 700px; }
   .corps { grid-column: 2; min-width: 0; }
   .visuel { background: var(--blanc); border: 1px solid var(--trait); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+  .voix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+  .voix div { border-radius: 12px; padding: 10px 12px; font-size: 13.5px; }
+  .voix b { display: block; font: 600 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 3px; }
+  .v-ing { background: var(--papier-2); } .v-arc { background: var(--encre); color: #fff; } .v-arc b { color: #f2b29c; }
+  @media (max-width: 560px) { .voix { grid-template-columns: 1fr; } }
   .aller { display: inline-block; font-weight: 600; font-size: 13.5px; color: var(--encre); text-decoration: none; border-bottom: 2px solid var(--vif); }
   .aller:hover { color: var(--vif); }
   /* chiffres */
@@ -68,7 +73,7 @@ const [F0, R, PLAN, HAB] = await Promise.all([jsn(fiche), jsn('regles.json'), js
 const F = MEMS[fiche] || F0, modifiee = !!MEMS[fiche] && JSON.stringify(MEMS[fiche]) !== JSON.stringify(F0);
 document.getElementById('fnom').textContent = F.nom + (modifiee && !/modifiée/.test(F.nom) ? ' · modifiée dans le navigateur' : '');
 
-const fr = (x, d = 1) => x == null ? '—' : Number(x).toLocaleString('fr-FR', { maximumFractionDigits: d });
+const fr = (x, d = 1) => x == null ? '—' : Number(x).toLocaleString(window.KLOC || 'fr-FR', { maximumFractionDigits: d });
 const chiffre = (v, u, nom, pct) => `<div class="chiffre"><b>${v}<small style="font-size:13px;font-weight:600"> ${u}</small></b><span>${nom}</span>${pct != null ? `<div class="jauge"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>` : ''}</div>`;
 
 // --- données du projet ---
@@ -119,6 +124,7 @@ function plan() {
     <text x="${W - 8}" y="14" text-anchor="end" style="fill:#555">pointillé : la butte de régolithe</text></svg>`;
 }
 
+const voix = (ing, arc) => `<div class="voix"><div class="v-ing"><b>L'ingénieur demande</b>${ing}</div><div class="v-arc"><b>L'architecte ajoute</b>${arc}</div></div>`;
 // --- les six étapes ---
 const h = PLAN.habitat, dk = PLAN.distances_km || {};
 const hMax = Math.max(1, ...fonctions.map(f => val(f.h_jour) || 0));
@@ -136,16 +142,19 @@ const ETAPES = [
       ${chiffre(h.soleil, '%', 'du temps au soleil', h.soleil)}${chiffre(h.terre, '%', 'du temps la Terre en vue', h.terre)}
       ${chiffre(fr(h.pente), '°', 'de pente (terrain presque plat)')}${chiffre(fr(dk.habitat_glace), 'km', 'jusqu\'à la glace')}${chiffre(fr(h.alt, 0), 'm', 'd\'altitude')}
     </div></div>
+    ${voix("Peut-on s'y poser, y produire de l'énergie, y trouver de l'eau ?", "Peut-on y rester ? Le site donne déjà l'orientation de l'habitat : vers la Terre, le long de la crête.")}
     <a class="aller" href="../etude/">Lire l'étude du pôle sud →</a>`],
   ['Le programme', 'Pour qui, pour quoi faire ?', `
     <p>Avant de dessiner, on fixe qui habite et ce qu'on y fait. Ici : <b>${equipage} personnes pendant ${jours} jours</b>. Chaque activité de la journée reçoit un espace et une durée. Cet emploi du temps sert plus loin : c'est lui qui dit où l'on passe le plus de temps, donc où la protection compte le plus.</p>
     <div class="visuel">${fonctions.map(f => `<div class="lg"><span>${f.nom}</span><span class="b"><i style="width:${100 * (val(f.h_jour) || 0) / hMax}%;background:#141414"></i></span><span class="v">${val(f.h_jour) != null ? fr(val(f.h_jour)) + ' h/j' : '—'} · ${f.element || ''}</span></div>`).join('')}
       <p class="note">Barre = heures par jour dans cet espace. À droite : l'élément qui l'abrite. Ces durées sont des hypothèses (▨).</p></div>
+    ${voix("Combien de personnes, combien de jours, combien de kilos ?", "À quoi ressemble une journée ? L'emploi du temps est un plan : il dit quelles pièces il faut et lesquelles se touchent.")}
     <a class="aller" href="../index.html?vue=projets">Changer l'équipage et la durée dans le Fichier →</a>`],
   ['La forme', 'Quels volumes, assemblés comment ?', `
     <p>L'habitat est fait de <b>${mods.length} module${mods.length > 1 ? 's' : ''}</b>${memesDims && dims[0] ? ` de ${dims[0]}` : ''} et de <b>${sas.length} sas</b>. Ce sont des cylindres : une forme qui tient bien la pression et qui entre dans une fusée. Chaque module a un rôle (dormir, vivre, travailler), et les sas aux deux bouts donnent deux sorties.</p>
     <p>Les éléments ne sont pas placés à la main : ils se collent par leurs <b>ports</b>, face à face, à l'écart choisi. Changer une liaison dans l'atelier redessine tout l'ensemble.</p>
     <div class="visuel">${plan()}</div>
+    ${voix("Quelle forme tient la pression et entre dans la fusée ?", "Comment passe-t-on du dehors à la chambre ? Qui croise qui ? Où peut-on fermer une porte ?")}
     <a class="aller" href="atelier.html">Modifier les modules et leurs liaisons dans l'atelier →</a> &nbsp; <a class="aller" href="site3d.html">Voir en 3D →</a>`],
   ['La protection', 'Comment se protéger des radiations ?', `
     <p>La Lune n'a ni air ni champ magnétique. Deux dangers : les <b>rayons cosmiques</b>, faibles mais permanents, et les <b>éruptions solaires</b>, rares mais violentes. La réponse du projet est simple et locale : recouvrir les modules d'une butte de régolithe, le sol lunaire, pris sur place.</p>
@@ -155,12 +164,14 @@ const ETAPES = [
     </div>
     ${zones.filter(z => !z.erreur).map(z => `<div class="lg"><span>${z.abri ? '🛡 ' : ''}${z.nom}</span><span class="b"><i style="width:${Math.max(2, 100 * Math.min(z.min || 0, 4 * seuil) / (4 * seuil))}%;background:${z.abri ? '#2f8a3c' : '#c23b12'}"></i></span><span class="v">min ${fr(z.min, 0)} g/cm² · ${fr(z.mSv_h * 1000, 1)} µSv/h</span></div>`).join('')}
     <p class="note">Barre = matière au point le plus faible de cet espace (plus long = mieux, pleine à ${fr(4 * seuil, 0)} g/cm² et plus). À droite, la dose par heure : elle change peu, car les rayons cosmiques traversent presque tout. Vert 🛡 = peut servir d'abri pendant une éruption ; rouge = non, son point le plus faible est sous ${fr(seuil, 0)} g/cm².</p></div>
+    ${voix("Combien de matière faut-il au-dessus des têtes ?", "Que perd-on en s'enterrant ? La fenêtre-Terre est un risque choisi : elle est dans la pièce commune, pas dans la chambre.")}
     <a class="aller" href="rayons.html">Voir le ciel depuis l'intérieur (Radiations) →</a>`],
   ['Les contrôles', 'Est-ce que ça tient ?', `
     <p>Le projet est ensuite passé au crible de <b>${res.length} règles</b> tirées de documents publics (NASA, ESA, articles scientifiques) : volume par personne, sorties de secours, radiations, transport, consommables, serre. Chaque règle compare un chiffre du projet à un seuil.</p>
     <div class="visuel"><div class="pastilles"><span class="pastille p-ok">✓ ${n('ok')} respectées</span><span class="pastille p-non">✗ ${n('non')} à corriger</span><span class="pastille p-q">? ${n('?')} sans réponse</span></div>
       ${aRevoir.map(x => `<div class="regle"><b>${x.etat === 'non' ? '✗' : '?'}</b>${x.nom}<span>${x.detail || ''}</span></div>`).join('') || '<p class="note">Toutes les règles sont respectées.</p>'}
       <p class="note">Un ✗ n'est pas un échec : il dit où retravailler le dessin. Un ? veut dire qu'il manque une donnée dans la fiche.</p></div>
+    ${voix("Chaque règle est-elle respectée ?", "Une règle respectée ne fait pas un bon lieu. Mais un ✗ montre où le dessin doit changer, et pas seulement le calcul.")}
     <a class="aller" href="controle.html">Voir toutes les règles (Contrôles) →</a>`],
   ['Où on en est', 'Qu\'est-ce qui est sûr, qu\'est-ce qui reste à faire ?', `
     <p>C'est une <b>esquisse</b>, pas un dimensionnement. Chaque chiffre de la fiche porte un signe qui dit d'où il vient. Plus il y a de ▨, plus le projet repose sur des suppositions qu'il faudra remplacer par des valeurs sourcées.</p>
@@ -173,6 +184,7 @@ const ETAPES = [
       <li><b>Radiations :</b> le calcul suit une courbe publiée pour les rayons cosmiques ; il reste à le comparer à un outil de référence.</li>
       <li><b>Structure, chantier, énergie :</b> pas encore étudiés.</li>
     </ul></div>
+    ${voix("Quelles valeurs reste-t-il à sourcer et à calculer ?", "Qu'est-ce qui n'est pas encore dessiné ? Les cabines, la lumière intérieure, la table : voir l'étude « Habiter ».")}
     <a class="aller" href="../references/">Comparer avec les références →</a>`]
 ];
 

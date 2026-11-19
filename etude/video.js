@@ -37,7 +37,7 @@ export function lancer(ctx) {
       arc: `La distance à la glace devient la mesure du projet.` },
     plan && { d: 13, chap: 8, titre: 'Un plan d\'implantation', encart: 'coupe',
       ing: `Des règles écrites placent l'habitat, ${plan.mats.length} mâts solaires, l'aire d'atterrissage et les routes.`,
-      arc: `Un plan de crête. Le fond de Shackleton, ${plan.d.shackleton_sous_km.toLocaleString('fr-FR')} km plus bas, n'a pas de route.` },
+      arc: `Un plan de crête. Le fond de Shackleton, ${plan.d.shackleton_sous_km.toLocaleString(window.KLOC || 'fr-FR')} km plus bas, n'a pas de route.` },
     hab && { d: 14, chap: 9, titre: 'L\'habitat', encart: 'fenetre',
       ing: `Depuis l'habitat, la Terre se promène dans un cadre de 16°, visible ${hab.terre.part} % du temps.`,
       arc: `Une seule fenêtre, taillée à la forme exacte du ciel de la Terre.` },

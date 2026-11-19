@@ -22,8 +22,8 @@ const TMP = new THREE.Vector3(), TMPQ = [0, 0, 0];
 const LUNE_DEC = new THREE.Vector3();
 let sale = true;                                       // la scène doit être redessinée
 const demander = () => { sale = true; };
-const formatLong = new Intl.DateTimeFormat('fr-FR', { year: 'numeric', month: 'long', day: 'numeric' });
-const formatMois = new Intl.DateTimeFormat('fr-FR', { year: 'numeric', month: 'long' });
+const formatLong = new Intl.DateTimeFormat(window.KLOC || 'fr-FR', { year: 'numeric', month: 'long', day: 'numeric' });
+const formatMois = new Intl.DateTimeFormat(window.KLOC || 'fr-FR', { year: 'numeric', month: 'long' });
 let dateTxt = '', visible = true;
 
 function interpole(pts, j, out = [0, 0, 0]) {          // pts : [jour, x, y, z] triés ; résultat écrit dans `out`

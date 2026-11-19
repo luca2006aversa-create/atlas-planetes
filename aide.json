@@ -1,41 +1,59 @@
 {
- "_lisezmoi": "Tous les textes d'explication de Kibsu. « pages » : l'intro de chaque page (bouton « Comprendre » de la barre), clé = adresse depuis atlas/ ou ?vue=… pour l'accueil. « termes » : le petit « ? » posé à côté d'un titre qui commence par la clé. Écrire court, sans jargon.",
+ "_lisezmoi": "Tous les textes d'explication de Kibsu. « pages » : l'intro de chaque page (bouton « Comprendre » de la barre), clé = adresse depuis atlas/ ou ?vue=… pour l'accueil. « termes » : le petit « ? » posé à côté d'un titre qui commence par la clé. Écrire court, sans jargon. « ingenieur » et « architecte » : les deux questions de la page, montrées en tête du panneau.",
  "pages": {
   "?vue=systeme": {
    "titre": "Système",
    "sert": "Voir où sont les planètes et les sondes à une date donnée. C'est la carte d'ensemble : tout le reste du site se passe quelque part là-dedans.",
    "lire": "Le Soleil est au centre, chaque cercle est une orbite. Le curseur de date fait avancer le temps. L'échelle des distances peut être tassée pour tout voir à la fois.",
-   "tire": "On comprend les distances et les durées : pourquoi la Lune est à trois jours et Mars à plusieurs mois."
+   "tire": "On comprend les distances et les durées : pourquoi la Lune est à trois jours et Mars à plusieurs mois.",
+   "ingenieur": "Combien de temps et d'énergie faut-il pour y aller ?",
+   "architecte": "À quelle distance de chez soi va-t-on vivre, et qu'est-ce que cela change au quotidien ?"
   },
   "?vue=globe": {
    "titre": "Planètes",
    "sert": "Regarder un corps de près : son relief, ses lieux nommés, les endroits où des missions se sont posées.",
    "lire": "On choisit un corps dans la liste, on tourne le globe à la souris. Les calques (relief, missions, couverture détaillée) s'allument à gauche.",
-   "tire": "On repère les régions intéressantes. C'est ici qu'on voit pourquoi le pôle sud de la Lune attire tout le monde."
+   "tire": "On repère les régions intéressantes. C'est ici qu'on voit pourquoi le pôle sud de la Lune attire tout le monde.",
+   "ingenieur": "Où peut-on se poser sans risque ?",
+   "architecte": "Quel paysage, quelle lumière, quel horizon trouve-t-on en ouvrant la porte ?"
   },
   "?vue=missions": {
    "titre": "Missions",
    "sert": "Savoir ce qui a déjà été fait : qui est allé où, quand, et avec quelle technique.",
    "lire": "Les graphiques comptent les missions par décennie et par agence. La liste des « premières » donne les étapes techniques (premier atterrissage, premier retour d'échantillon…).",
-   "tire": "On situe le projet dans une histoire : ce qui est acquis, ce qui reste à inventer."
+   "tire": "On situe le projet dans une histoire : ce qui est acquis, ce qui reste à inventer.",
+   "ingenieur": "Quelles techniques ont déjà marché ?",
+   "architecte": "Qu'a-t-on appris sur la façon de vivre là-bas, pas seulement d'y arriver ?"
   },
   "?vue=projets": {
    "titre": "Fichier",
    "sert": "C'est la fiche du projet : un seul fichier décrit l'habitat (modules, butte, équipage). Le plan, la coupe et le jouet 3D sont trois dessins de cette même fiche.",
    "lire": "Les curseurs de gauche changent la fiche : diamètre, longueur, épaisseur de la butte, équipage, durée. Les dessins et les quatre simulations du bas (contrôle, lumière, abri, chaleur) se mettent à jour.",
-   "tire": "On voit tout de suite l'effet d'un choix. Épaissir la butte protège mieux, mais demande plus de régolithe à déplacer."
+   "tire": "On voit tout de suite l'effet d'un choix. Épaissir la butte protège mieux, mais demande plus de régolithe à déplacer.",
+   "ingenieur": "Ces dimensions tiennent-elles les charges et entrent-elles dans la fusée ?",
+   "architecte": "Que devient l'espace vécu quand on change une seule mesure ?"
   },
   "etude/": {
    "titre": "Étude du pôle sud de la Lune",
    "sert": "Choisir où poser l'habitat. L'étude refait, avec des données publiques, l'analyse de site que la NASA fait pour Artemis.",
    "lire": "La page se lit de haut en bas, un critère par chapitre : relief, lumière, ombre et glace, pentes, vue sur la Terre. La carte de gauche change à chaque chapitre.",
-   "tire": "Un point précis sur une crête : presque toujours au soleil, la Terre en vue, la glace à quelques kilomètres. C'est le terrain du projet."
+   "tire": "Un point précis sur une crête : presque toujours au soleil, la Terre en vue, la glace à quelques kilomètres. C'est le terrain du projet.",
+   "ingenieur": "Peut-on s'y poser ?",
+   "architecte": "Peut-on y rester ? Que voit-on, d'où vient la lumière, où est le seuil ?"
+  },
+  "habiter/": {
+   "titre": "Habiter",
+   "sert": "Montrer ce que l'espace fait aux gens qui y vivent enfermés, et pourquoi cela se dessine : volume, intimité, fenêtre, lumière, plantes.",
+   "lire": "Six chapitres. Chacun donne ce que l'on sait (avec la source), ce que le projet en fait, puis deux questions : celle de l'ingénieur et celle de l'architecte.",
+   "tire": "Les raisons humaines derrière les choix du projet, et la liste de ce qui n'est pas encore dessiné (cabines, éclairage)."
   },
   "projets/site3d.html": {
    "titre": "3D",
    "sert": "Voir l'habitat posé sur son vrai terrain, avec le vrai ciel : le Soleil rasant, la Terre basse sur l'horizon, les étoiles.",
    "lire": "Glisser pour tourner, molette pour zoomer. Les boutons du bas changent de point de vue et font passer le temps. La boussole montre la Terre et le Soleil.",
-   "tire": "On sent le lieu : les ombres très longues, la butte qui recouvre les modules, la fente par où l'on regarde la Terre."
+   "tire": "On sent le lieu : les ombres très longues, la butte qui recouvre les modules, la fente par où l'on regarde la Terre.",
+   "ingenieur": "L'ensemble est-il constructible sur ce terrain ?",
+   "architecte": "Que voit-on en arrivant, et que voit-on depuis l'intérieur ?"
   },
   "projets/resume.html": {
    "titre": "Résumé",
@@ -47,25 +65,33 @@
    "titre": "Atelier",
    "sert": "Travailler le projet élément par élément : chaque module, chaque sas, la serre, la butte.",
    "lire": "On clique un élément à gauche, ses cartes s'ouvrent à droite : forme, dimensions, portes, liaisons. Les modules se placent tout seuls : ils se collent par leurs ports, à l'écart que tu donnes.",
-   "tire": "Une fiche modifiée, gardée dans le navigateur. La 3D, le plan et les contrôles la reprennent aussitôt."
+   "tire": "Une fiche modifiée, gardée dans le navigateur. La 3D, le plan et les contrôles la reprennent aussitôt.",
+   "ingenieur": "Les éléments se raccordent-ils, et dans quel ordre les monte-t-on ?",
+   "architecte": "Par où passe-t-on, et que traverse-t-on pour aller d'une pièce à l'autre ?"
   },
   "projets/controle.html": {
    "titre": "Contrôles",
    "sert": "Vérifier que le projet tient debout. Chaque carte est une règle tirée d'un document (NASA, ESA, articles) et appliquée à la fiche.",
    "lire": "✓ la règle est respectée, ✗ elle ne l'est pas, ? il manque une donnée pour le savoir. La jauge compare la valeur du projet au seuil de la règle (la moitié de la jauge = le seuil).",
-   "tire": "La liste de ce qu'il faut corriger. Un ✗ n'est pas un échec : il dit où retravailler le dessin. Les petits signes ● ◇ ▨ disent d'où vient chaque chiffre."
+   "tire": "La liste de ce qu'il faut corriger. Un ✗ n'est pas un échec : il dit où retravailler le dessin. Les petits signes ● ◇ ▨ disent d'où vient chaque chiffre.",
+   "ingenieur": "La règle est-elle respectée ?",
+   "architecte": "Quel choix d'espace se cache derrière ce chiffre, et peut-on le dessiner autrement ?"
   },
   "projets/rayons.html": {
    "titre": "Radiations",
    "sert": "Savoir si la butte protège assez. Sur la Lune il n'y a ni air ni champ magnétique : c'est la matière autour de soi qui arrête les rayons.",
    "lire": "Depuis un point à l'intérieur, on lance des rayons dans toutes les directions et on mesure la matière traversée, en g/cm². Les couleurs vont du bien protégé au mal protégé.",
-   "tire": "On voit les points faibles : la fenêtre, les bouts des modules, les sas. Et quel espace peut servir d'abri pendant une éruption solaire."
+   "tire": "On voit les points faibles : la fenêtre, les bouts des modules, les sas. Et quel espace peut servir d'abri pendant une éruption solaire.",
+   "ingenieur": "Combien de matière faut-il pour protéger ?",
+   "architecte": "Que perd-on en s'enterrant, et où accepte-t-on d'ouvrir malgré tout ?"
   },
   "references/": {
    "titre": "Références",
    "sert": "Ne pas réinventer : voir ce que d'autres ont construit ou imaginé, des bases polaires réelles aux projets lunaires et à la fiction.",
    "lire": "Les références sont rangées par famille de forme et par thème. Chaque fiche donne ses dimensions et sa source.",
-   "tire": "Des ordres de grandeur pour comparer le projet, et des idées de formes à essayer dans l'atelier."
+   "tire": "Des ordres de grandeur pour comparer le projet, et des idées de formes à essayer dans l'atelier.",
+   "ingenieur": "Quelles solutions ont déjà été construites ou testées ?",
+   "architecte": "Quelles façons d'habiter ont déjà été essayées, et qu'en ont dit ceux qui y ont vécu ?"
   }
  },
  "termes": {
