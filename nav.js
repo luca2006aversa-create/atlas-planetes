@@ -21,7 +21,7 @@
   // [nom, adresse depuis atlas/, vue de l'accueil]. La première page d'un groupe est celle qui s'ouvre.
   var GROUPES = [
     { nom: 'Études', pages: [['Étude du pôle sud de la Lune', 'etude/'], ['Habiter', 'habiter/']] },
-    { nom: 'Projet', pages: [['3D', 'projets/site3d.html'], ['Résumé', 'projets/resume.html'], ['Fichier', '?vue=projets', 'projets'], ['Atelier', 'projets/atelier.html'], ['Contrôles', 'projets/controle.html'], ['Radiations', 'projets/rayons.html']] },
+    { nom: 'Projet', pages: [['3D', 'projets/site3d.html'], ['Simulation', 'simulation/'], ['Module', 'module/'],['Résumé', 'projets/resume.html'], ['Fichier', '?vue=projets', 'projets'], ['Atelier', 'projets/atelier.html'], ['Contrôles', 'projets/controle.html'], ['Radiations', 'projets/rayons.html']] },
     { nom: 'Références', pages: [['Références', 'references/']] },
     { nom: 'Explorer', pages: [['Système', '?vue=systeme', 'systeme'], ['Planètes', '?vue=globe', 'globe'], ['Missions', '?vue=missions', 'missions']] }
   ];

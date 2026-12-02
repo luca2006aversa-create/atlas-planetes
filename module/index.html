@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="fr" data-theme="sombre">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kibsu · module mixte</title>
+<link rel="icon" type="image/png" href="../logo-d.png">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--nuit); color: var(--craie); font: 13.5px/1.45 var(--sans); overflow: hidden; }
+  #c { position: fixed; left: 0; right: 0; bottom: 0; top: var(--kb-h, 78px); width: 100%; display: block; }
+  .fiche { position: fixed; left: 12px; top: calc(var(--kb-h, 78px) + 12px); width: min(350px, calc(100vw - 24px)); max-height: calc(100vh - var(--kb-h, 78px) - 24px); overflow: auto;
+    background: rgba(22,22,22,.92); border: 1px solid #333; border-radius: 12px; padding: 12px 14px; z-index: 10; }
+  .fiche.ferme .corps { display: none; }
+  .sur { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--craie-2); display: flex; justify-content: space-between; gap: 8px; }
+  .sur button { border: 0; background: none; color: var(--craie-2); cursor: pointer; font: inherit; padding: 0; }
+  h1 { font-size: 20px; line-height: 1.2; margin: 4px 0 6px; }
+  h2 { font: 600 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--craie-2); margin: 12px 0 5px; }
+  .vues { display: flex; flex-wrap: wrap; gap: 4px; }
+  .vues button { font: 12px var(--sans); border: 1px solid #4d4d4d; background: none; color: var(--craie); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+  .vues button:hover { border-color: var(--vif); }
+  .vues button.on { background: var(--craie); color: var(--encre); border-color: var(--craie); }
+  .curseur label { font-size: 12px; color: var(--craie-2); } .curseur input { width: 100%; accent-color: var(--vif); }
+  .chiffres { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .chiffre { border-top: 1px solid #3a3a3a; padding-top: 4px; }
+  .chiffre b { display: block; font: 700 17px var(--sans); line-height: 1.1; }
+  .chiffre span { font-size: 11.5px; color: var(--craie-2); }
+  .chiffre i { font-style: normal; color: var(--vif); margin-right: 3px; }
+  .chiffre.alerte b { color: var(--vif); }
+  .reglage { display: grid; grid-template-columns: 1fr 44px; gap: 0 8px; align-items: center; font-size: 12px; margin: 2px 0; }
+  .reglage span { color: var(--craie-2); } .reglage b { font: 12px var(--mono); text-align: right; color: var(--craie-2); }
+  .reglage.change span, .reglage.change b { color: var(--vif); }
+  .reglage input { grid-column: 1 / 3; width: 100%; margin: 0; accent-color: var(--vif); height: 16px; }
+  .raz { float: right; border: 0; background: none; color: var(--craie-2); font: 10.5px var(--mono); cursor: pointer; text-decoration: underline; text-transform: none; letter-spacing: 0; padding: 0; }
+  .raz:hover { color: var(--vif); }
+  .src { font-size: 11.5px; color: var(--craie-2); margin: 8px 0 0; }
+  .etiq { position: fixed; z-index: 5; pointer-events: none; font: 600 11.5px var(--sans); color: var(--craie); white-space: nowrap;
+    transform: translate(8px, -50%); text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+  .etiq::before { content: ""; position: absolute; left: -8px; top: 50%; width: 5px; height: 1px; background: var(--craie); }
+  .etiq small { display: block; font-weight: 400; color: var(--craie-2); }
+  @media (max-width: 700px) { .fiche { max-height: 45vh; } }
+</style>
+<script src="../nav.js" defer></script>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="c" aria-label="Module mixte en 3D"></canvas>
+
+<aside class="fiche" id="fiche">
+  <div class="sur"><span>Projet · module</span><button id="f-plier" type="button">— plier</button></div>
+  <div class="corps">
+    <h1>Module mixte : rigide + gonflable</h1>
+    <div class="vues" id="vues">
+      <button type="button" data-v="coiffe">1 · Dans la coiffe</button>
+      <button type="button" data-v="deploie">2 · Déploiement</button>
+      <button type="button" data-v="habitat">3 · Assemblé</button>
+      <button type="button" data-v="coupe">4 · Coupe</button>
+      <button type="button" data-v="butte">5 · Sous le régolithe</button>
+    </div>
+    <div class="curseur"><h2>Gonflable : plié → déployé</h2>
+      <input id="t" type="range" min="0" max="1" step="0.01" value="1"><label id="t-v"></label></div>
+    <h2>Chiffres</h2>
+    <div class="chiffres" id="chiffres"></div>
+    <h2>Coiffe de la fusée</h2>
+    <div class="vues" id="fusees">
+      <button type="button" data-d="4.6">Falcon 9 · Ariane 6 · 4,6 m ◇</button>
+      <button type="button" data-d="6.4">New Glenn · 6,4 m ▨</button>
+      <button type="button" data-d="7.5">SLS 1B · 7,5 m ▨</button>
+      <button type="button" data-d="8">Starship · 8 m ◇</button>
+    </div>
+    <h2>Paramètres <button type="button" id="raz" class="raz">remettre à zéro</button></h2>
+    <div id="params"></div>
+    <p class="src">● lu dans la source · ◇ source secondaire · ▨ hypothèse ou calcul de Kibsu.
+      Sources : refonte/travail/recherche-module-coiffe.md (coiffes, BEAM, ISS) et recherche-briques-lune-mars.md (voûte en compression).
+      Plié du gonflable : forme simplifiée, le vrai pliage n'est pas dessiné.</p>
+  </div>
+</aside>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- PARAMÈTRES : tout le module part d'ici (étape 4 : curseurs) ----------
+const P = {
+  coiffeD: 4.6,      // m, diamètre utile Falcon 9 / Ariane 6 (◇ note coiffe)
+  coiffeL: 11,       // m, hauteur cylindrique utile (◇ note coiffe)
+  rigD: 4.4,         // m, diamètre d'un module rigide (▨, taille ISS)
+  rigL: 8.5,         // m, longueur d'un module rigide (▨, proche de Destiny ◇)
+  nRig: 2,           // modules rigides (un de chaque côté du gonflable)
+  gonfDPlie: 4.4,    // m, diamètre plié (▨, doit tenir dans 4,6 m)
+  gonfDDeploye: 8,   // m, diamètre déployé (▨, garde le 8 m de Kibsu)
+  gonfL: 10,         // m, longueur entre les deux fonds rigides (▨, < 11 m de coiffe)
+  fondD: 3.2,        // m, diamètre des fonds rigides du gonflable (▨)
+  ecart: 1,          // m, tunnel entre modules (habitat_meta.json)
+  couv: 3,           // m, régolithe au-dessus (habitat_meta.json)
+  talus: 35,         // degrés (habitat_meta.json)
+  etage: 2.8,        // m, hauteur d'un niveau (▨)
+  kgM3: 130          // kg par m³ pressurisé pour un rigide (▨ d'après ISS/Skylab, note coiffe)
+};
+const NOMS = { coiffeD: 'Coiffe : diamètre utile (m)', coiffeL: 'Coiffe : longueur utile (m)', rigD: 'Rigide : diamètre (m)', rigL: 'Rigide : longueur (m)',
+  nRig: 'Rigides : nombre', gonfDPlie: 'Gonflable : diamètre plié (m)', gonfDDeploye: 'Gonflable : diamètre déployé (m)', gonfL: 'Gonflable : longueur (m)',
+  fondD: 'Gonflable : fonds rigides (m)', ecart: 'Tunnel entre modules (m)', couv: 'Régolithe au-dessus (m)', talus: 'Talus (°)', etage: 'Hauteur d\'un niveau (m)', kgM3: 'Masse rigide (kg/m³)' };
+
+// ---------- moteur ----------
+const cv = document.getElementById('c');
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputColorSpace = THREE.SRGBColorSpace; R.localClippingEnabled = true;
+const S = new THREE.Scene(); S.background = new THREE.Color(0x0a0a0a);
+const cam = new THREE.PerspectiveCamera(40, 1, 0.05, 2000);
+const ctl = new OrbitControls(cam, cv); ctl.enableDamping = true;
+S.add(new THREE.HemisphereLight(0xffffff, 0x222222, 1.1));
+const soleil = new THREE.DirectionalLight(0xffffff, 1.6); soleil.position.set(-40, 12, 30); S.add(soleil); // soleil rasant du pôle
+
+const COUPE = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0); // garde z ≤ 0 : on voit dedans depuis +z
+let clip = [];
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .8, metalness: .1, side: THREE.DoubleSide, ...o });
+const M = {
+  alu: mat(0xbdbdbd, { metalness: .5, roughness: .45 }), tissu: mat(0xe9e4d8, { roughness: .95 }), fond: mat(0x9a9a9a, { metalness: .4 }),
+  sol: mat(0x5a5a5a), meuble: mat(0x3c3c3c), vif: mat(0xff5a1f, { roughness: .6 }), regol: mat(0x6e6a64, { transparent: true, opacity: .55, depthWrite: false }),
+  coiffe: new THREE.MeshBasicMaterial({ color: 0xff5a1f, wireframe: true, transparent: true, opacity: .35 }), sangle: new THREE.LineBasicMaterial({ color: 0x8c8678 })
+};
+const COUPABLES = [M.alu, M.tissu, M.fond, M.regol, M.sangle];
+
+const sol = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), mat(0x2b2a28, { side: THREE.FrontSide })); sol.rotation.x = -Math.PI / 2; S.add(sol);
+
+// ---------- briques de géométrie ----------
+const horiz = g => g.rotateZ(Math.PI / 2); // axe des cylindres le long de x
+const cyl = (r1, r2, h, m, seg = 48, ouvert = true) => new THREE.Mesh(horiz(new THREE.CylinderGeometry(r1, r2, h, seg, 1, ouvert)), m);
+function anneau(r, epais, m) { const g = new THREE.TorusGeometry(r, epais, 8, 48); g.rotateY(Math.PI / 2); return new THREE.Mesh(g, m); }
+function boite(lx, ly, lz, m, x = 0, y = 0, z = 0) { const b = new THREE.Mesh(new THREE.BoxGeometry(lx, ly, lz), m); b.position.set(x, y, z); return b; }
+const corde = (r, y) => 2 * Math.sqrt(Math.max(0, r * r - y * y)); // largeur d'un plancher à la hauteur y
+
+// profil du gonflable : fonds rigides de rayon rb, panse de rayon Rg, longueur L
+function profil(Rg, rb, L) {
+  const pts = [], e = Math.min(Math.max(Rg - rb, .05) * 1.1, L * .3), n = 14;
+  for (let i = 0; i <= n; i++) { const a = i / n * Math.PI / 2; pts.push(new THREE.Vector2(rb + (Rg - rb) * Math.sin(a), -L / 2 + e * (1 - Math.cos(a)))); }
+  for (let i = n; i >= 0; i--) { const a = i / n * Math.PI / 2; pts.push(new THREE.Vector2(rb + (Rg - rb) * Math.sin(a), L / 2 - e * (1 - Math.cos(a)))); }
+  return pts;
+}
+function volumeProfil(pts) { let v = 0; for (let i = 1; i < pts.length; i++) { const r = (pts[i].x + pts[i - 1].x) / 2; v += Math.PI * r * r * Math.abs(pts[i].y - pts[i - 1].y); } return v; }
+
+// module rigide détaillé : coque, nervures, fonds coniques, écoutilles, plancher, baies
+function moduleRigide(nom) {
+  const g = new THREE.Group(), r = P.rigD / 2, L = P.rigL, cone = .7, rEc = .7;
+  g.add(cyl(r, r, L - 2 * cone, M.alu));
+  for (const s of [-1, 1]) {
+    const c = cyl(s > 0 ? rEc + .1 : r, s > 0 ? r : rEc + .1, cone, M.alu); c.position.x = s * (L / 2 - cone / 2); g.add(c);
+    const ec = anneau(rEc, .07, M.vif); ec.position.x = s * L / 2; g.add(ec);
+  }
+  for (let x = -L / 2 + cone + .5; x < L / 2 - cone; x += 1) { const a = anneau(r + .03, .04, M.fond); a.position.x = x; g.add(a); }
+  const yS = -r + .75; // plancher technique dessous (▨)
+  g.add(boite(L - 2 * cone, .08, corde(r, yS) - .1, M.sol, 0, yS, 0));
+  const yH = yS + 2.1, prof = .9;
+  for (const s of [-1, 1]) {
+    const zc = s * (corde(r, yS + 1) / 2 - prof / 2 - .1);
+    for (let x = -L / 2 + cone + .7; x < L / 2 - cone - .5; x += 1.15) g.add(boite(1.05, yH - yS - .1, prof, M.meuble, x + .5, (yS + yH) / 2, zc));
+  }
+  g.userData = { nom, volume: Math.PI * r * r * (L - 2 * cone) + 2 * Math.PI * cone / 3 * (r * r + r * (rEc + .1) + (rEc + .1) ** 2) };
+  return g;
+}
+
+// gonflable : fonds rigides + noyau + enveloppe souple + sangles + niveaux (si déployé)
+function moduleGonflable(t) {
+  const g = new THREE.Group(), rb = P.fondD / 2, L = P.gonfL;
+  const Rg = THREE.MathUtils.lerp(P.gonfDPlie / 2, P.gonfDDeploye / 2, t);
+  const pts = profil(Rg, rb, L);
+  const env = new THREE.Mesh(horiz(new THREE.LatheGeometry(pts, 64)), M.tissu); g.add(env);
+  for (let k = 0; k < 16; k++) { // sangles longitudinales
+    const a = k / 16 * Math.PI * 2, geo = new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(p.y, (p.x + .02) * Math.cos(a), (p.x + .02) * Math.sin(a))));
+    g.add(new THREE.Line(geo, M.sangle));
+  }
+  for (const s of [-1, 1]) {
+    const f = cyl(rb, rb, .25, M.fond, 48, false); f.position.x = s * L / 2; g.add(f);
+    const ec = anneau(.7, .07, M.vif); ec.position.x = s * (L / 2 + .13); g.add(ec);
+  }
+  g.add(cyl(.9, .9, L - .3, M.fond, 24)); // noyau rigide central (comme TransHab ◇) : porte les réseaux
+  if (t > .97) { // niveaux habitables
+    const lp = L - 2 * Math.min((Rg - rb) * 1.1, L * .3) - .2;
+    for (let y = -Rg + .6; y + P.etage < Rg - .3; y += P.etage) {
+      const w = corde(Rg, y) - .2; if (w < 2) break;
+      g.add(boite(lp, .1, w, M.sol, 0, y, 0));
+      for (const s of [-1, 1]) g.add(boite(lp * .7, .9, .5, M.meuble, 0, y + .5, s * (corde(Rg, y + .5) / 2 - .5)));
+    }
+  }
+  g.userData = { volume: volumeProfil(pts), volPlie: volumeProfil(profil(P.gonfDPlie / 2, rb, L)), volDeploye: volumeProfil(profil(P.gonfDDeploye / 2, rb, L)), Rg };
+  return g;
+}
+
+// ---------- scène ----------
+let vue = 'habitat', T = 1, anim = false;
+const RACINE = new THREE.Group(); S.add(RACINE);
+const ETIQ = [];
+function etiq(texte, sous, pos) { const el = document.createElement('div'); el.className = 'etiq'; el.innerHTML = texte + (sous ? '<small>' + sous + '</small>' : ''); document.body.appendChild(el); ETIQ.push({ el, pos }); }
+function viderEtiq() { ETIQ.splice(0).forEach(e => e.el.remove()); }
+let info = {};
+
+function construire() {
+  RACINE.clear(); viderEtiq();
+  const enCoiffe = vue === 'coiffe';
+  const t = enCoiffe ? 0 : T;
+  const gon = moduleGonflable(t), RgD = P.gonfDDeploye / 2, yAxe = RgD; // tout repose sur le sol (y = 0)
+  const rigs = [];
+  for (let i = 0; i < P.nRig; i++) rigs.push(moduleRigide(i % 2 ? 'Rigide B · chambres' : 'Rigide A · sas, technique'));
+  if (enCoiffe) { // un lancement par module, côte à côte
+    const tous = [gon, ...rigs];
+    tous.forEach((m, i) => {
+      const z = (i - (tous.length - 1) / 2) * (P.coiffeD + 2.5); m.position.set(0, P.coiffeD / 2 + .2, z); RACINE.add(m);
+      const env = cyl(P.coiffeD / 2, P.coiffeD / 2, P.coiffeL, M.coiffe, 32); env.position.copy(m.position); RACINE.add(env);
+      etiq(i === 0 ? 'Gonflable plié' : m.userData.nom, 'Lancement ' + (i + 1), m.position.clone().add(new THREE.Vector3(0, P.coiffeD / 2 + .5, 0)));
+    });
+    etiq('Coiffe utile', P.coiffeD + ' × ' + P.coiffeL + ' m ◇', new THREE.Vector3(P.coiffeL / 2, P.coiffeD + .3, (P.nRig / 2) * (P.coiffeD + 2.5)));
+  } else {
+    gon.position.set(0, yAxe, 0); RACINE.add(gon);
+    etiq('Gonflable', 'salle commune', new THREE.Vector3(0, yAxe + gon.userData.Rg + .4, 0));
+    let xG = -P.gonfL / 2 - .13, xD = P.gonfL / 2 + .13;
+    rigs.forEach((m, i) => {
+      const s = i % 2 ? 1 : -1, x = s > 0 ? xD + P.ecart + P.rigL / 2 : xG - P.ecart - P.rigL / 2;
+      m.position.set(x, yAxe, 0); RACINE.add(m);
+      const tun = cyl(.75, .75, P.ecart, M.alu, 24); tun.position.set(s > 0 ? xD + P.ecart / 2 : xG - P.ecart / 2, yAxe, 0); RACINE.add(tun);
+      for (const dx of [-P.rigL / 2 + 1.2, P.rigL / 2 - 1.2]) RACINE.add(boite(.6, yAxe - P.rigD / 2 + .3, P.rigD * .7, M.fond, x + dx, (yAxe - P.rigD / 2 + .3) / 2, 0)); // berceaux
+      etiq(m.userData.nom, '⌀ ' + P.rigD + ' m', new THREE.Vector3(x, yAxe + P.rigD / 2 + .4, 0));
+      if (s > 0) xD = x + P.rigL / 2; else xG = x - P.rigL / 2;
+    });
+    if (vue === 'butte') { // butte trapézoïdale : couverture au-dessus, talus sur les côtés
+      const h = 2 * RgD + P.couv, demiHaut = RgD + P.couv, pied = demiHaut + h / Math.tan(P.talus * Math.PI / 180);
+      const forme = new THREE.Shape([new THREE.Vector2(-pied, 0), new THREE.Vector2(pied, 0), new THREE.Vector2(demiHaut, h), new THREE.Vector2(-demiHaut, h)]);
+      const long = xD - xG + 2 * P.couv, geo = new THREE.ExtrudeGeometry(forme, { depth: long, bevelEnabled: false });
+      geo.rotateY(Math.PI / 2); geo.translate(xG - P.couv, 0, 0);
+      RACINE.add(new THREE.Mesh(geo, M.regol));
+      etiq('Régolithe', P.couv + ' m au-dessus · talus ' + P.talus + '°', new THREE.Vector3(0, h + .3, 0));
+    }
+    info.longueur = xD - xG;
+  }
+  for (const m of COUPABLES) m.clippingPlanes = vue === 'coupe' || vue === 'butte' ? [COUPE] : [];
+  M.coiffe.clippingPlanes = [];
+  const r0 = rigs[0] || { userData: { volume: 0 } };
+  info = { ...info, gon: gon.userData, rig: r0.userData.volume };
+  chiffres();
+}
+
+// ---------- chiffres ----------
+const f0 = n => Math.round(n).toLocaleString('fr-FR'), f1 = n => n.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+function chiffres() {
+  const g = info.gon, ratio = g.volDeploye / g.volPlie, masseRig = info.rig * P.kgM3 / 1000;
+  const e = 1e-6; // tolérance des arrondis
+  const tientG = P.gonfDPlie <= P.coiffeD - .2 + e && P.gonfL + .3 <= P.coiffeL + e, tientR = P.rigD <= P.coiffeD - .2 + e && P.rigL <= P.coiffeL + e;
+  const total = g.volDeploye + P.nRig * info.rig, ancien = 3 * Math.PI * 16 * 12;
+  const C = [
+    ['▨', f0(g.volume) + ' m³', 'gonflable, à cet instant'],
+    ['▨', '× ' + f1(ratio), 'plié → déployé (BEAM ≈ × 3,5 ◇)'],
+    ['▨', f0(info.rig) + ' m³', 'un module rigide'],
+    ['▨', '≈ ' + f1(masseRig) + ' t', 'masse d\'un rigide (' + P.kgM3 + ' kg/m³)'],
+    ['▨', tientG && tientR ? 'oui' : 'non', 'tout tient dans ' + f1(P.coiffeD) + ' m (marge 0,2 m)', !(tientG && tientR)],
+    ['▨', 1 + P.nRig + ' lancements', 'un module par fusée'],
+    ['▨', f0(total) + ' m³', 'volume total pressurisé'],
+    ['▨', f0(ancien) + ' m³', 'ancien Kibsu (3 × 8 × 12 m)']
+  ];
+  document.getElementById('chiffres').innerHTML = C.map(c => `<div class="chiffre${c[3] ? ' alerte' : ''}"><b><i>${c[0]}</i>${c[1]}</b><span>${c[2]}</span></div>`).join('');
+  document.getElementById('t-v').textContent = vue === 'coiffe' ? 'plié (vue coiffe)' : Math.round(T * 100) + ' % déployé';
+}
+// ---------- curseurs (étape 4) : chaque paramètre se règle à la main ----------
+const BORNES = { coiffeD: [3, 9, .1], coiffeL: [6, 20, .5], rigD: [2.5, 8, .1], rigL: [4, 15, .5], nRig: [0, 4, 1], gonfDPlie: [2, 8, .1],
+  gonfDDeploye: [4, 16, .5], gonfL: [4, 20, .5], fondD: [1.6, 5, .1], ecart: [.5, 4, .5], couv: [0, 6, .5], talus: [20, 60, 1], etage: [2.2, 4, .1], kgM3: [60, 250, 5] };
+const DEFAUT = { ...P };
+const boiteP = document.getElementById('params');
+boiteP.innerHTML = Object.keys(P).map(k => { const [a, b, s] = BORNES[k];
+  return `<label class="reglage" data-k="${k}"><span>${NOMS[k]}</span><b></b><input type="range" min="${a}" max="${b}" step="${s}" value="${P[k]}"></label>`; }).join('');
+function afficherP() {
+  boiteP.querySelectorAll('.reglage').forEach(l => { const k = l.dataset.k;
+    l.querySelector('input').value = P[k]; l.querySelector('b').textContent = f1(P[k]); l.classList.toggle('change', P[k] !== DEFAUT[k]); });
+  document.querySelectorAll('#fusees button').forEach(b => b.classList.toggle('on', +b.dataset.d === P.coiffeD));
+  try { localStorage.setItem('kibsu-module', JSON.stringify(P)); } catch (e) {}
+}
+function regler(k, v) {
+  P[k] = v;
+  // garde-fous : fonds < plié < déployé, rigide pas plus large que le gonflable déployé
+  if (P.fondD > P.gonfDPlie - .2) P.fondD = Math.round((P.gonfDPlie - .2) * 10) / 10;
+  if (P.gonfDDeploye < P.gonfDPlie) P.gonfDDeploye = P.gonfDPlie;
+  afficherP(); construire();
+}
+boiteP.addEventListener('input', e => { const l = e.target.closest('.reglage'); if (l) regler(l.dataset.k, +e.target.value); });
+document.getElementById('fusees').addEventListener('click', e => { const b = e.target.closest('button'); if (b) regler('coiffeD', +b.dataset.d); });
+document.getElementById('raz').addEventListener('click', () => { Object.assign(P, DEFAUT); afficherP(); construire(); });
+try { const s = JSON.parse(localStorage.getItem('kibsu-module') || 'null'); if (s) for (const k in DEFAUT) if (typeof s[k] === 'number') P[k] = s[k]; } catch (e) {}
+
+// ---------- vues ----------
+const CADRES = { coiffe: [[16, 9, 22], [0, 2.5, 0]], deploie: [[14, 9, 16], [0, 4, 0]], habitat: [[22, 16, 30], [0, 3.5, 0]], coupe: [[6, 6, 26], [0, 3.5, 0]], butte: [[30, 22, 38], [0, 4, 0]] };
+function choisir(v) {
+  vue = v; anim = v === 'deploie'; if (anim) T = 0;
+  if (v !== 'deploie' && v !== 'coiffe') T = 1;
+  document.getElementById('t').value = T;
+  document.querySelectorAll('#vues button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  const [p, c] = CADRES[v]; cam.position.set(...p); ctl.target.set(...c);
+  construire();
+}
+document.getElementById('vues').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choisir(b.dataset.v); });
+document.getElementById('t').addEventListener('input', e => { T = +e.target.value; anim = false; if (vue === 'coiffe') { vue = 'deploie'; document.querySelectorAll('#vues button').forEach(b => b.classList.toggle('on', b.dataset.v === 'deploie')); } construire(); });
+document.getElementById('f-plier').addEventListener('click', e => { const f = document.getElementById('fiche'); f.classList.toggle('ferme'); e.target.textContent = f.classList.contains('ferme') ? '+ déplier' : '— plier'; });
+
+// ---------- boucle ----------
+function taille() { const w = cv.clientWidth, h = cv.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener('resize', taille);
+const v3 = new THREE.Vector3(); let dernier = 0;
+function boucle(ms) {
+  requestAnimationFrame(boucle);
+  if (anim && ms - dernier > 60) { dernier = ms; T = Math.min(1, T + .02); document.getElementById('t').value = T; construire(); if (T >= 1) anim = false; }
+  ctl.update(); R.render(S, cam);
+  const r = cv.getBoundingClientRect();
+  for (const e of ETIQ) {
+    v3.copy(e.pos).project(cam); const ok = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
+    e.el.style.display = ok ? '' : 'none';
+    if (ok) { e.el.style.left = (r.left + (v3.x + 1) / 2 * r.width) + 'px'; e.el.style.top = (r.top + (1 - v3.y) / 2 * r.height) + 'px'; }
+  }
+}
+taille(); afficherP(); choisir('habitat'); requestAnimationFrame(boucle);
+window.__module = { P, construire, choisir };
+</script>
+</body>
+</html>

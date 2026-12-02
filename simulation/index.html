@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="fr" data-theme="sombre">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kibsu · simulation de mission</title>
+<link rel="icon" type="image/png" href="../logo-d.png">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--nuit); color: var(--craie); font: 13.5px/1.45 var(--sans); overflow: hidden; }
+  #c { position: fixed; left: 0; right: 0; bottom: 0; top: var(--kb-h, 78px); width: 100%; display: block; }
+  body.oral #c { top: 0; } body.oral header.kb { display: none; }
+  /* fiche du chapitre */
+  .fiche { position: fixed; left: 12px; top: calc(var(--kb-h, 78px) + 12px); width: min(360px, calc(100vw - 24px)); max-height: calc(100vh - var(--kb-h, 78px) - 110px); overflow: auto;
+    background: rgba(22,22,22,.92); border: 1px solid #333; border-radius: 12px; padding: 14px 16px; z-index: 10; }
+  body.oral .fiche { top: 12px; max-height: calc(100vh - 110px); }
+  .fiche.ferme .corps { display: none; }
+  .sur { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--craie-2); display: flex; justify-content: space-between; gap: 8px; }
+  .sur button { border: 0; background: none; color: var(--craie-2); cursor: pointer; font: inherit; padding: 0; }
+  h1 { font-size: 21px; line-height: 1.2; margin: 4px 0 4px; }
+  .question { color: var(--vif); font-weight: 600; margin: 0 0 10px; }
+  .voix { display: grid; gap: 6px; margin: 0 0 10px; }
+  .voix div { border-radius: 8px; padding: 7px 10px; background: #262626; }
+  .voix .arc { background: var(--craie); color: var(--encre); }
+  .voix b { display: block; font: 600 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--craie-2); margin-bottom: 2px; }
+  .voix .arc b { color: #b3401f; }
+  .chiffres { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 8px; }
+  .chiffre { border-top: 1px solid #3a3a3a; padding-top: 5px; }
+  .chiffre b { display: block; font: 700 19px var(--sans); line-height: 1.1; }
+  .chiffre span { font-size: 11.5px; color: var(--craie-2); }
+  .chiffre i { font-style: normal; color: var(--vif); margin-right: 3px; }
+  .src { font-size: 11.5px; color: var(--craie-2); margin: 8px 0 0; }
+  .src p { margin: 0 0 3px; }
+  /* réglage de la pression (chapitre 5) */
+  .reglage { display: none; border: 1px solid #3a3a3a; border-radius: 10px; padding: 10px; margin: 0 0 8px; }
+  .reglage.on { display: block; }
+  .reglage label { font: 600 10.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--craie-2); }
+  .reglage input { width: 100%; accent-color: var(--vif); }
+  .presets { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0 8px; }
+  .presets button { font: 11.5px var(--sans); border: 1px solid #4d4d4d; background: none; color: var(--craie); border-radius: 999px; padding: 2px 8px; cursor: pointer; }
+  .presets button:hover { border-color: var(--vif); }
+  .barre { display: grid; grid-template-columns: 92px 1fr 64px; gap: 6px; align-items: center; font-size: 12px; margin: 3px 0; }
+  .barre .b { height: 9px; background: #2a2a2a; border-radius: 5px; overflow: hidden; } .barre .b i { display: block; height: 100%; background: var(--craie); }
+  .barre .b i.vif { background: var(--vif); } .barre .v { font: 11.5px var(--mono); text-align: right; color: var(--craie-2); }
+  /* lecture en direct (coin haut droit) */
+  .direct { position: fixed; right: 12px; top: calc(var(--kb-h, 78px) + 12px); z-index: 10; display: grid; gap: 6px; min-width: 170px; }
+  body.oral .direct { top: 12px; }
+  .direct div { background: rgba(22,22,22,.88); border: 1px solid #333; border-radius: 10px; padding: 6px 10px; }
+  .direct span { display: block; font: 10.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--craie-2); }
+  .direct b { font: 700 18px var(--sans); }
+  /* frise des chapitres */
+  .frise { position: fixed; left: 50%; transform: translateX(-50%); bottom: 12px; z-index: 10; width: min(860px, calc(100vw - 24px));
+    background: rgba(22,22,22,.92); border: 1px solid #333; border-radius: 14px; padding: 8px 10px; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
+  .frise button { font: 600 12.5px var(--sans); color: var(--craie); background: none; border: 1px solid #4d4d4d; border-radius: 999px; padding: 5px 11px; cursor: pointer; white-space: nowrap; }
+  .frise button:hover { border-color: var(--vif); }
+  .chap { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .chap button { border-color: transparent; font-weight: 500; color: var(--craie-2); }
+  .chap button b { color: var(--craie-2); margin-right: 5px; font-family: var(--mono); }
+  .chap button.on { background: var(--craie); color: var(--encre); } .chap button.on b { color: var(--vif); }
+  .temps { grid-column: 1 / -1; height: 4px; background: #2a2a2a; border-radius: 2px; cursor: pointer; }
+  .temps i { display: block; height: 100%; width: 0; background: var(--vif); border-radius: 2px; }
+  .outils { display: flex; gap: 4px; }
+  /* étiquettes posées sur la 3D */
+  .etiq { position: fixed; z-index: 5; pointer-events: none; font: 600 11.5px var(--sans); color: var(--craie); white-space: nowrap;
+    transform: translate(8px, -50%); text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+  .etiq::before { content: ""; position: absolute; left: -8px; top: 50%; width: 5px; height: 1px; background: var(--craie); }
+  .etiq small { display: block; font-weight: 400; color: var(--craie-2); }
+  @media (max-width: 700px) { .direct { display: none; } .fiche { max-height: 40vh; } }
+</style>
+<script src="../nav.js" defer></script>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="c" aria-label="Scène 3D de la mission"></canvas>
+
+<aside class="fiche" id="fiche">
+  <div class="sur"><span id="f-num">Chapitre 1 / 5</span><button id="f-plier" type="button" title="Plier / déplier">— plier</button></div>
+  <div class="corps">
+    <h1 id="f-titre"></h1>
+    <p class="question" id="f-question"></p>
+    <div class="voix"><div><b>L'ingénieur demande</b><span id="f-ing"></span></div><div class="arc"><b>L'architecte ajoute</b><span id="f-arc"></span></div></div>
+    <div class="reglage" id="reglage">
+      <label for="p">Pression dans la cabine : <span id="p-v"></span> kPa</label>
+      <input id="p" type="range" min="20" max="101.3" step="0.1" value="101.3">
+      <div class="presets">
+        <button type="button" data-p="101.3">Terre, ISS</button>
+        <button type="button" data-p="56.5">Atmosphère d'exploration</button>
+        <button type="button" data-p="34.5">Apollo</button>
+      </div>
+      <div class="barre"><span>Pousse dedans</span><span class="b"><i class="vif" id="b-p"></i></span><span class="v" id="v-p"></span></div>
+      <div class="barre"><span>Poids régolithe</span><span class="b"><i id="b-q"></i></span><span class="v" id="v-q"></span></div>
+      <p class="src" id="p-texte"></p>
+    </div>
+    <div class="chiffres" id="f-chiffres"></div>
+    <div class="src" id="f-src"></div>
+    <p class="src">● lu dans la source · ◇ source secondaire, à confirmer · ▨ hypothèse ou calcul de Kibsu. Scène illustrative : les mouvements sont simplifiés.</p>
+  </div>
+</aside>
+
+<div class="direct" id="direct"></div>
+
+<div class="frise">
+  <div class="outils">
+    <button id="b-prec" type="button" title="Chapitre précédent (←)">‹</button>
+    <button id="b-lire" type="button" title="Lecture / pause (espace)">Pause</button>
+    <button id="b-suiv" type="button" title="Chapitre suivant (→)">›</button>
+  </div>
+  <nav class="chap" id="chap" aria-label="Chapitres"></nav>
+  <div class="outils">
+    <button id="b-cadre" type="button" title="Revenir au cadrage prévu (C)">Recadrer</button>
+    <button id="b-oral" type="button" title="Plein écran pour l'oral (F)">Oral</button>
+  </div>
+  <div class="temps" id="temps"><i id="temps-i"></i></div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- données de l'habitat : mêmes paramètres que modelisation/generer_habitat.py (habitat_meta.json) ----------
+const HAB = { N: 3, DIAM: 8, LONG: 12, ESPACE: 1, COUV: 3, TALUS: 35, SAS: [8, 5, 3], HAUT_BUTTE: 11, BASE: [83.4, 45.4] };
+const G_LUNE = 1.62, RHO_REG = 1500;            // m/s² (NASA) ; kg/m³ (Lunar Sourcebook, ordre de grandeur)
+
+// ---------- moteur ----------
+const cv = document.getElementById('c');
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+R.setPixelRatio(Math.min(devicePixelRatio, 2));
+R.outputColorSpace = THREE.SRGBColorSpace;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.localClippingEnabled = true;
+const S = new THREE.Scene(); S.background = new THREE.Color(0x0a0a0a);
+const cam = new THREE.PerspectiveCamera(45, 1, 0.05, 8000);
+const ctl = new OrbitControls(cam, cv); ctl.enableDamping = true;
+let pris = false; ctl.addEventListener('start', () => { pris = true; });
+
+// étoiles (toujours là)
+{
+  const n = 2500, p = new Float32Array(n * 3);
+  let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < n; i++) { const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = 4000, q = Math.sqrt(1 - u * u); p.set([r * q * Math.cos(a), r * u, r * q * Math.sin(a)], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  S.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xbbbbbb, size: 1.4, sizeAttenuation: false })));
+}
+const ambiance = new THREE.AmbientLight(0xffffff, 0.08); S.add(ambiance);
+
+// petits outils
+let graine = 11;
+const hasard = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85, metalness: 0.05 }, o));
+const lisse = x => x * x * (3 - 2 * x);
+const borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => borne((t - a) / (b - a));
+function ligne(points, couleur, opts = {}) {
+  const g = new THREE.BufferGeometry().setFromPoints(points);
+  const m = opts.tirets ? new THREE.LineDashedMaterial({ color: couleur, dashSize: opts.tirets, gapSize: opts.tirets, transparent: true, opacity: opts.op ?? 1 })
+                        : new THREE.LineBasicMaterial({ color: couleur, transparent: true, opacity: opts.op ?? 1 });
+  const l = new THREE.Line(g, m); if (opts.tirets) l.computeLineDistances(); return l;
+}
+function cercle(r, n = 128, y = 0) { const a = []; for (let i = 0; i <= n; i++) { const t = i / n * Math.PI * 2; a.push(new THREE.Vector3(r * Math.cos(t), y, r * Math.sin(t))); } return a; }
+
+// sol lunaire : bruit doux + cratères ; « plat » = rayon aplani au centre (pour l'habitat)
+function solLunaire(taille, n, plat = 0) {
+  const g = new THREE.PlaneGeometry(taille, taille, n, n); g.rotateX(-Math.PI / 2);
+  const cr = []; for (let k = 0; k < 55; k++) cr.push([(hasard() - .5) * taille, (hasard() - .5) * taille, 4 + Math.pow(hasard(), 2) * taille * 0.12, 0]);
+  cr.forEach(c => { c[3] = c[2] * (0.12 + hasard() * 0.1); });
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i); let y = Math.sin(x * 0.013) * 2.2 + Math.cos(z * 0.017 + 1) * 1.8 + Math.sin((x + z) * 0.05) * 0.5;
+    for (const [cx, cz, r, d] of cr) { const q = Math.hypot(x - cx, z - cz) / r; if (q < 1) y -= d * (1 - q * q); else if (q < 1.4) y += d * 0.3 * (1 - (q - 1) / 0.4); }
+    if (plat) { const q = Math.hypot(x, z); y *= lisse(borne((q - plat) / (plat * 0.8))); }
+    p.setY(i, y);
+  }
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat(0x8a877f, { roughness: 1 })); m.receiveShadow = true; return m;
+}
+function soleilRasant(groupe, cible = 120) {   // au pôle sud, le Soleil reste très bas sur l'horizon
+  const l = new THREE.DirectionalLight(0xfff4e6, 2.6); l.position.set(-400, 22, -120); l.castShadow = true;
+  l.shadow.mapSize.set(2048, 2048); Object.assign(l.shadow.camera, { left: -cible, right: cible, top: cible, bottom: -cible, near: 1, far: 1200 });
+  groupe.add(l, l.target); return l;
+}
+
+// ---------- étiquettes HTML posées sur la 3D ----------
+const ETIQ = [];
+function etiquette(groupe, texte, sous, ou) {
+  const el = document.createElement('div'); el.className = 'etiq'; el.innerHTML = texte + (sous ? '<small>' + sous + '</small>' : '');
+  document.body.appendChild(el); const e = { el, groupe, ou, vis: () => true }; ETIQ.push(e); return e;
+}
+const v3 = new THREE.Vector3();
+function poserEtiquettes() {
+  const w = cv.clientWidth, h = cv.clientHeight, r = cv.getBoundingClientRect();
+  for (const e of ETIQ) {
+    let ok = e.groupe.visible && e.vis();
+    if (ok) { v3.copy(typeof e.ou === 'function' ? e.ou() : e.ou).project(cam); ok = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1; }
+    e.el.style.display = ok ? '' : 'none';
+    if (ok) e.el.style.left = (r.left + (v3.x + 1) / 2 * w) + 'px', e.el.style.top = (r.top + (1 - v3.y) / 2 * h) + 'px';
+  }
+}
+
+// ---------- fusée (réutilisée au chapitre 1) ----------
+function fusee() {
+  const f = new THREE.Group(), blanc = mat(0xe8e4dc), orange = mat(0xc8763a), gris = mat(0x3a3a3a);
+  const corps = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 64, 32), orange); corps.position.y = 34; f.add(corps);
+  const haut = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 4.2, 14, 32), blanc); haut.position.y = 73; f.add(haut);
+  const capsule = new THREE.Mesh(new THREE.ConeGeometry(2.6, 8, 32), blanc); capsule.position.y = 84; f.add(capsule);
+  const tour = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.6, 6, 8), gris); tour.position.y = 91; f.add(tour);
+  for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(1.85, 1.85, 54, 24), blanc); b.position.set(s * 6.2, 29, 0); f.add(b);
+    const n = new THREE.Mesh(new THREE.ConeGeometry(1.85, 5, 24), blanc); n.position.set(s * 6.2, 58.5, 0); f.add(n); }
+  f.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  const flamme = new THREE.Mesh(new THREE.ConeGeometry(7, 34, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xffa64d, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  flamme.rotation.x = Math.PI; flamme.position.y = -15; f.add(flamme);
+  const coeur = new THREE.Mesh(new THREE.ConeGeometry(3.5, 20, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff1c8, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+  coeur.rotation.x = Math.PI; coeur.position.y = -8; f.add(coeur);
+  const feu = new THREE.PointLight(0xffa64d, 0, 600, 1.2); feu.position.y = -10; f.add(feu);
+  return { f, flamme, coeur, feu };
+}
+
+// ---------- atterrisseur (chapitres 3 et 4) ----------
+function atterrisseur() {
+  const a = new THREE.Group(), feuille = mat(0xb99a5b, { metalness: 0.5, roughness: 0.45 }), gris = mat(0x9a9a9a);
+  const caisse = new THREE.Mesh(new THREE.BoxGeometry(5, 3, 5), feuille); caisse.position.y = 3.2; a.add(caisse);
+  const cabine = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 2.2, 3.4, 16), gris); cabine.position.y = 6.4; a.add(cabine);
+  for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 4.4, 6), gris);
+    p.position.set(x * 3.1, 1.6, z * 3.1); p.rotation.set(z * 0.45, 0, -x * 0.45); a.add(p);
+    const pied = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.15, 12), gris); pied.position.set(x * 4, 0.08, z * 4); a.add(pied);
+  }
+  a.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  const jet = new THREE.Mesh(new THREE.ConeGeometry(1.4, 9, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xbfe0ff, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
+  jet.rotation.x = Math.PI; jet.position.y = -2.8; a.add(jet);
+  return { a, jet };
+}
+
+// ---------- module + butte de régolithe (chapitres 4 et 5) ----------
+const rMod = HAB.DIAM / 2, cote = HAB.HAUT_BUTTE / Math.tan(HAB.TALUS * Math.PI / 180);
+function profilButte(demiBase, avecTrou) {   // coupe transversale : trapèze ; trou = la coque
+  const yb = -rMod, yh = -rMod + HAB.HAUT_BUTTE, dh = demiBase - cote;
+  const s = new THREE.Shape(); s.moveTo(-demiBase, yb); s.lineTo(demiBase, yb); s.lineTo(dh, yh); s.lineTo(-dh, yh); s.closePath();
+  if (avecTrou) { const t = new THREE.Path(); t.absarc(0, 0, rMod + 0.05, 0, Math.PI * 2, true); s.holes.push(t); }
+  return s;
+}
+function butteVolume() {   // tronc de pyramide sur la base 83,4 × 45,4 m, talus 35°, 11 m de haut
+  const [L, W] = HAB.BASE, h = HAB.HAUT_BUTTE, l2 = L / 2, w2 = W / 2, lt = l2 - cote, wt = w2 - cote;
+  const v = [[-l2, 0, -w2], [l2, 0, -w2], [l2, 0, w2], [-l2, 0, w2], [-lt, h, -wt], [lt, h, -wt], [lt, h, wt], [-lt, h, wt]];
+  const f = [[4, 5, 6], [4, 6, 7], [0, 4, 7], [0, 7, 3], [1, 2, 6], [1, 6, 5], [0, 1, 5], [0, 5, 4], [3, 7, 6], [3, 6, 2]];
+  const pos = []; f.forEach(t => t.forEach(i => pos.push(...v[i])));
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g;
+}
+
+// =====================================================================================================
+// CHAPITRES
+// =====================================================================================================
+const CH = [];
+
+// ---- 1. Lancement ----
+{
+  const g = new THREE.Group(); S.add(g);
+  const sol = new THREE.Mesh(new THREE.CircleGeometry(900, 64), mat(0x1c1f1b, { roughness: 1 })); sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; g.add(sol);
+  const dalle = new THREE.Mesh(new THREE.BoxGeometry(46, 3, 46), mat(0x4a4a46)); dalle.position.y = -1.4; dalle.receiveShadow = true; g.add(dalle);
+  const mat_tour = mat(0x2e2e2e);
+  const tour = new THREE.Mesh(new THREE.BoxGeometry(8, 110, 8), mat_tour); tour.position.set(17, 55, 0); tour.castShadow = true; g.add(tour);
+  for (let y = 20; y < 110; y += 18) { const b = new THREE.Mesh(new THREE.BoxGeometry(9, 0.8, 2), mat_tour); b.position.set(10, y, 0); g.add(b); }
+  const lune = new THREE.DirectionalLight(0xb9c6ff, 0.6); lune.position.set(200, 300, 150); g.add(lune);
+  const projo = new THREE.SpotLight(0xfff0d8, 3, 400, 0.5, 0.6, 1); projo.position.set(-120, 30, 120); projo.target.position.set(0, 50, 0); projo.castShadow = true; g.add(projo, projo.target);
+  const F = fusee(); g.add(F.f);
+  // fumée : chaque grain naît à un instant fixe → la scène se rejoue pareil quand on recule
+  const N = 900, nais = new Float32Array(N), dir = new Float32Array(N * 3), pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { nais[i] = 0.04 + hasard() * 0.9; const a = hasard() * Math.PI * 2, r = hasard(); dir.set([Math.cos(a) * r, hasard() * 0.3, Math.sin(a) * r], i * 3); }
+  const gf = new THREE.BufferGeometry(); gf.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const fumee = new THREE.Points(gf, new THREE.PointsMaterial({ color: 0x9a948a, size: 9, transparent: true, opacity: 0.45, depthWrite: false })); fumee.frustumCulled = false; g.add(fumee);
+  const haut = t => { const u = seg(t, 0.16, 1); return 0 + 1500 * Math.pow(u, 2.3); };
+  const bascule = t => 0.5 * Math.pow(seg(t, 0.55, 1), 2);
+  const posF = t => new THREE.Vector3(Math.sin(bascule(t)) * haut(t) * 0.5, haut(t), 0);
+  const e1 = etiquette(g, 'Lanceur lourd', '≈ 98 m, ordre de grandeur du SLS', () => F.f.position.clone().add(new THREE.Vector3(10, 70, 0)));
+  const e2 = etiquette(g, 'Tour de lancement', '', new THREE.Vector3(21, 100, 0)); e2.vis = () => cur.t < 0.4;
+  CH.push({
+    g, titre: 'Lancement', duree: 16,
+    question: 'Tout ce qui sera construit sur la Lune doit d\'abord tenir dans une coiffe.',
+    ing: 'Quelle masse peut-on envoyer, et dans quel diamètre de coiffe ?',
+    arc: 'Le premier plan de l\'habitat, c\'est le volume utile de la fusée : chaque module est dessiné pour entrer dedans, puis se déplier ou être enterré.',
+    chiffres: [['≈ 98 m', 'hauteur d\'un lanceur lourd (SLS)', '◇'], ['8 m', 'diamètre d\'un module Kibsu, à comparer à la coiffe', '▨'], ['3 modules', 'donc au moins 3 envois, ou un lanceur plus large', '▨']],
+    sources: ['◇ NASA, Space Launch System, fiche de référence (hauteur ≈ 98 m, version Block 1).', '▨ Kibsu : module de 8 × 12 m, fichier modelisation/sortie/habitat_meta.json.'],
+    direct: t => [['Phase', t < 0.16 ? 'Allumage' : t < 0.55 ? 'Montée' : 'Bascule'], ['Temps', 'T+' + Math.round(t * 16) + ' s (accéléré)']],
+    vue: t => { const p = posF(t); return { cam: new THREE.Vector3(170, 30 + p.y * 0.7, 230), cible: new THREE.Vector3(p.x * 0.8, 45 + p.y * 0.9, 0) }; },
+    maj(t) {
+      const p = posF(t); F.f.position.copy(p); F.f.rotation.z = -bascule(t);
+      const fl = seg(t, 0.03, 0.16), vib = 0.9 + Math.sin(performance.now() * 0.05) * 0.08;
+      F.flamme.scale.set(fl * vib, fl * (1 + seg(t, 0.2, 1) * 1.5), fl * vib); F.coeur.scale.copy(F.flamme.scale); F.feu.intensity = fl * 60000;
+      for (let i = 0; i < N; i++) {
+        const age = t - nais[i];
+        if (age < 0) { pos[i * 3 + 1] = -999; continue; }
+        const o = posF(nais[i]), s = 30 + age * 400;
+        pos.set([o.x + dir[i * 3] * s, Math.max(1, o.y - 10 + dir[i * 3 + 1] * s * 0.4), dir[i * 3 + 2] * s], i * 3);
+      }
+      gf.attributes.position.needsUpdate = true;
+    }
+  });
+}
+
+// ---- 2. Trajet Terre → Lune (à l'échelle : 1 unité = 1 rayon terrestre) ----
+{
+  const g = new THREE.Group(); S.add(g);
+  const RT = 6371, DL = 384400 / RT, RL = 1737.4 / RT;           // distances NASA, ramenées au rayon terrestre
+  const soleil = new THREE.DirectionalLight(0xffffff, 2.2); soleil.position.set(300, 40, 200); g.add(soleil);
+  const terre = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 32), mat(0x2b4c73, { roughness: 0.7 })); g.add(terre);
+  const grat = []; for (let la = -60; la <= 60; la += 30) { const r = Math.cos(la * Math.PI / 180), y = Math.sin(la * Math.PI / 180); grat.push(...cercle(r * 1.002, 96, y * 1.002)); }
+  g.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(grat), new THREE.PointsMaterial({ color: 0x8fb0d6, size: 1, sizeAttenuation: false })));
+  const lune = new THREE.Mesh(new THREE.SphereGeometry(RL, 48, 24), mat(0xc8c6be, { roughness: 1 })); g.add(lune);
+  g.add(ligne(cercle(DL, 256), 0x666666, { tirets: 1.2, op: 0.7 }));                            // orbite de la Lune
+  const rp = 1 + 185 / RT; g.add(ligne(cercle(rp, 128), 0x888888, { op: 0.7 }));             // orbite d'attente ≈ 185 km
+  // ellipse de transfert (Kepler, sans la gravité de la Lune) : périgée à l'orbite d'attente, apogée sur l'orbite lunaire
+  const ra = DL, a = (rp + ra) / 2, e = (ra - rp) / (ra + rp), b = a * Math.sqrt(1 - e * e);
+  const posKepler = M => { let E = M; for (let k = 0; k < 12; k++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E)); return new THREE.Vector3(a * (Math.cos(E) - e), 0, -b * Math.sin(E)); };
+  const tr = []; for (let i = 0; i <= 300; i++) tr.push(posKepler(Math.PI * i / 300));
+  const trajet = ligne(tr, 0xe4572e, { op: 0.9 }); g.add(trajet);
+  const mu = 398600.4418, demiPeriode = Math.PI * Math.sqrt(Math.pow(a * RT, 3) / mu) / 86400;   // jours
+  const periodeLune = 27.32, angleArrivee = Math.PI, angleDepart = angleArrivee - demiPeriode / periodeLune * 2 * Math.PI;
+  const ou = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 8), new THREE.MeshBasicMaterial({ color: 0xe4572e })); g.add(ou);
+  const rlo = RL + 100 / RT;                                                                   // orbite lunaire ≈ 100 km
+  const orbL = ligne(cercle(rlo, 96), 0xe4572e, { op: 0.8 }); g.add(orbL);
+  const posLune = ang => new THREE.Vector3(DL * Math.cos(ang), 0, -DL * Math.sin(ang));
+  const etat = t => {
+    if (t < 0.12) { const ang = seg(t, 0, 0.12) * Math.PI * 3; return { p: new THREE.Vector3(rp * Math.cos(ang - Math.PI * 3), 0, -rp * Math.sin(ang - Math.PI * 3)), j: 0, lune: angleDepart }; }
+    if (t < 0.84) { const u = seg(t, 0.12, 0.84); return { p: posKepler(Math.PI * u), j: demiPeriode * u, lune: angleDepart + (angleArrivee - angleDepart) * u }; }
+    const u = seg(t, 0.84, 1), c = posLune(angleArrivee), ang = Math.PI + u * Math.PI * 4;
+    return { p: c.clone().add(new THREE.Vector3(rlo * Math.cos(ang), 0, rlo * Math.sin(ang))), j: demiPeriode, lune: angleArrivee };
+  };
+  etiquette(g, 'Terre', '', new THREE.Vector3(0, 1.6, 0));
+  etiquette(g, 'Lune', '1 737 km de rayon', () => lune.position.clone().add(new THREE.Vector3(0, 1.4, 0)));
+  const eT = etiquette(g, 'Transfert', 'ellipse de Kepler', tr[200]); eT.vis = () => cur.t > 0.2 && cur.t < 0.9;
+  etiquette(g, 'Vaisseau', '', () => ou.position);
+  CH.push({
+    g, titre: 'Trajet Terre → Lune', duree: 22,
+    question: 'Pendant des jours, l\'équipage vit dans un volume plus petit qu\'un studio.',
+    ing: 'Combien de jours de trajet, et combien d\'énergie pour quitter l\'orbite terrestre ?',
+    arc: 'Le trajet est déjà une expérience d\'habiter : des jours sans dehors. L\'habitat d\'arrivée doit réparer ce manque (volume, vue, lumière).',
+    chiffres: [['384 400 km', 'distance moyenne Terre–Lune', '●'], [demiPeriode.toFixed(1).replace('.', ',') + ' j', 'transfert le plus économe (calcul de Kepler)', '▨'], ['≈ 3 j', 'Apollo 11 : départ le 16, orbite lunaire le 19 juillet 1969', '●'], ['À l\'échelle', 'tailles et distances de cette vue', '▨']],
+    sources: ['● NASA, Moon Fact Sheet (distance moyenne, rayon, période 27,32 j).', '● NASA, chronologie de la mission Apollo 11.', '▨ Kibsu : demi-ellipse de Hohmann entre 185 km et l\'orbite lunaire, sans gravité de la Lune. Une vraie mission va plus vite et dépense plus.'],
+    direct: t => { const s = etat(t); return [['Jour', s.j.toFixed(1).replace('.', ',')], ['Distance à la Terre', Math.round(s.p.length() * RT).toLocaleString('fr-FR') + ' km']]; },
+    vue: t => {
+      const s = etat(t);
+      if (t < 0.1) return { cam: new THREE.Vector3(2.5, 2.6, 4.2), cible: new THREE.Vector3(0, 0, 0) };
+      if (t < 0.84) { const u = lisse(seg(t, 0.1, 0.3)); return { cam: new THREE.Vector3(-DL * 0.35 * u + 2.5 * (1 - u), 4 + 70 * u, 4 + 30 * u), cible: new THREE.Vector3(-DL * 0.45 * u, 0, -6 * u) }; }
+      const c = posLune(angleArrivee); return { cam: c.clone().add(new THREE.Vector3(1.4, 1.1, 1.6)), cible: c };
+    },
+    maj(t) {
+      const s = etat(t); ou.position.copy(s.p); lune.position.copy(posLune(s.lune)); orbL.position.copy(posLune(angleArrivee));
+      orbL.visible = t > 0.84; trajet.geometry.setDrawRange(0, t < 0.12 ? 0 : Math.round(301 * Math.min(1, seg(t, 0.12, 0.84))) + 1);
+      const z = cam.position.distanceTo(ou.position); ou.scale.setScalar(Math.max(0.02, z * 0.012));
+      terre.rotation.y = t * 2;
+    }
+  });
+}
+
+// ---- 3. Descente au pôle sud ----
+{
+  const g = new THREE.Group(); S.add(g); graine = 21;
+  g.add(solLunaire(900, 200, 30)); soleilRasant(g, 90);
+  g.add(new THREE.HemisphereLight(0x222222, 0x000000, 0.4));
+  const A = atterrisseur(); g.add(A.a);
+  const N = 500, pos = new Float32Array(N * 3), dir = []; for (let i = 0; i < N; i++) { const an = hasard() * Math.PI * 2; dir.push([Math.cos(an), Math.sin(an), 0.3 + hasard()]); }
+  const gp = new THREE.BufferGeometry(); gp.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const poussiere = new THREE.Points(gp, new THREE.PointsMaterial({ color: 0xb8b4aa, size: 0.6, transparent: true, opacity: 0.7, depthWrite: false })); poussiere.frustumCulled = false; g.add(poussiere);
+  const alt = t => 400 * Math.pow(1 - lisse(seg(t, 0, 0.88)), 1.6);
+  const posA = t => new THREE.Vector3(-520 * Math.pow(1 - seg(t, 0, 0.7), 2), alt(t), 0);
+  const eA = etiquette(g, 'Atterrisseur', '', () => A.a.position.clone().add(new THREE.Vector3(0, 9, 0)));
+  const eS = etiquette(g, 'Soleil rasant', 'ombres très longues', new THREE.Vector3(-300, 30, -90));
+  CH.push({
+    g, titre: 'Descente au pôle sud', duree: 15,
+    question: 'Se poser, c\'est déjà choisir un site.',
+    ing: 'Le sol est-il assez plat et éclairé ? Où vont la poussière et les cailloux soufflés par le moteur ?',
+    arc: 'Le point de pose fixe les distances de tout le reste : aire d\'atterrissage, habitat, panneaux solaires. C\'est un plan de masse.',
+    chiffres: [['1,62 m/s²', 'pesanteur lunaire, 1/6 de la Terre', '●'], ['Très bas', 'le Soleil au pôle sud reste près de l\'horizon', '◇'], ['Proximité', 'aire ↔ habitat ↔ panneaux : à mesurer pour chaque site', '●']],
+    sources: ['● NASA, Moon Fact Sheet (pesanteur).', '● B. Griffin, courriel du 27/11/2026 : analyser la proximité aire d\'atterrissage / habitat / panneaux, la longueur de câble et l\'accès au régolithe meuble.', '◇ Étude pôle sud de Kibsu (onglet Études) pour l\'éclairage.'],
+    direct: t => [['Altitude', Math.round(alt(t)) + ' m (illustratif)'], ['Phase', t < 0.7 ? 'Approche' : t < 0.88 ? 'Descente verticale' : 'Posé']],
+    vue: t => { const p = posA(t); return { cam: new THREE.Vector3(p.x * 0.6 + 70, Math.max(18, p.y * 0.8 + 16), 95), cible: new THREE.Vector3(p.x, p.y + 4, 0) }; },
+    maj(t) {
+      const p = posA(t); A.a.position.copy(p); A.a.rotation.z = 0.25 * (1 - seg(t, 0.3, 0.7));
+      const marche = t < 0.88; A.jet.visible = marche; A.jet.scale.set(1, 0.8 + Math.sin(performance.now() * 0.06) * 0.15 + (t > 0.6 ? 0.6 : 0), 1);
+      const d = seg(t, 0.62, 1), h = alt(t);
+      for (let i = 0; i < N; i++) { const [cx, cz, v] = dir[i], r = 3 + d * 60 * v; pos.set([cx * r, h < 60 ? 0.4 + Math.sin(d * 3.1) * v * 2 : -99, cz * r], i * 3); }
+      poussiere.material.opacity = 0.7 * (1 - seg(t, 0.92, 1)); gp.attributes.position.needsUpdate = true;
+      eS.vis = () => t < 0.6; eA.vis = () => true;
+    }
+  });
+}
+
+// ---- 4. Pose des modules et couverture de régolithe ----
+{
+  const g = new THREE.Group(); S.add(g); graine = 33;
+  g.add(solLunaire(900, 200, 70)); soleilRasant(g, 120);
+  g.add(new THREE.HemisphereLight(0x222222, 0x000000, 0.45));
+  const coque = mat(0xe8e4dc, { roughness: 0.5 });
+  const mods = [], L = HAB.N * HAB.LONG + (HAB.N - 1) * HAB.ESPACE;
+  for (let i = 0; i < HAB.N; i++) {
+    const m = new THREE.Group();
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(rMod, rMod, HAB.LONG, 40), coque); c.rotation.z = Math.PI / 2; m.add(c);
+    for (const s of [-1, 1]) { const anneau = new THREE.Mesh(new THREE.TorusGeometry(rMod, 0.15, 8, 40), mat(0x6b6b6b)); anneau.rotation.y = Math.PI / 2; anneau.position.x = s * HAB.LONG / 2; m.add(anneau); }
+    m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    m.userData.x = -L / 2 + HAB.LONG / 2 + i * (HAB.LONG + HAB.ESPACE); g.add(m); mods.push(m);
+  }
+  const sas = new THREE.Mesh(new THREE.BoxGeometry(...HAB.SAS), mat(0x9a9a9a)); sas.position.set(L / 2 + HAB.SAS[0] / 2, HAB.SAS[2] / 2 - rMod + 0.3, 0); sas.castShadow = true; g.add(sas);
+  const mb = new THREE.MeshStandardMaterial({ color: 0x77736b, roughness: 1, transparent: true, opacity: 1, side: THREE.DoubleSide });
+  const butte = new THREE.Mesh(butteVolume(), mb); butte.position.y = -rMod; butte.castShadow = true; butte.receiveShadow = true; g.add(butte);
+  const aretes = new THREE.LineSegments(new THREE.EdgesGeometry(butte.geometry), new THREE.LineBasicMaterial({ color: 0x2a2a2a })); butte.add(aretes);
+  // plan de masse : aire d'atterrissage et panneaux (positions illustratives, distances à étudier)
+  const aire = new THREE.Mesh(new THREE.CylinderGeometry(25, 25, 0.6, 48), mat(0x5a5953)); aire.position.set(-300, 0, 150); g.add(aire);
+  const A = atterrisseur(); A.jet.visible = false; A.a.position.set(-300, 0.3, 150); g.add(A.a);
+  const mat_p = mat(0x1d2a44, { metalness: 0.4, roughness: 0.4 });
+  const pann = new THREE.Group(); const mat_pied = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 30, 8), mat(0x888888)); mat_pied.position.y = 15; pann.add(mat_pied);
+  const plaque = new THREE.Mesh(new THREE.BoxGeometry(0.3, 12, 22), mat_p); plaque.position.y = 26; pann.add(plaque); pann.position.set(140, 0, -170); pann.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.add(pann);
+  const l1 = ligne([new THREE.Vector3(-300, 1, 150), new THREE.Vector3(-L / 2, 1, 0)], 0xe4572e, { tirets: 4 }); g.add(l1);
+  const l2 = ligne([new THREE.Vector3(L / 2 + 8, 1, 0), new THREE.Vector3(140, 1, -170)], 0xe4572e, { tirets: 4 }); g.add(l2);
+  const d1 = Math.round(Math.hypot(300 - L / 2, 150)), d2 = Math.round(Math.hypot(140 - L / 2 - 8, 170));
+  etiquette(g, 'Aire d\'atterrissage', '≈ ' + d1 + ' m : position illustrative', new THREE.Vector3(-300, 10, 150)).vis = () => cur.t > 0.82;
+  etiquette(g, 'Mât solaire', '≈ ' + d2 + ' m de câble : illustratif', new THREE.Vector3(140, 34, -170)).vis = () => cur.t > 0.82;
+  etiquette(g, 'Sas', '8 × 5 × 3 m', () => sas.position.clone().add(new THREE.Vector3(2, 4, 0))).vis = () => cur.t < 0.4;
+  etiquette(g, 'Butte de régolithe', '3 m au-dessus des modules · talus 35°', new THREE.Vector3(0, HAB.HAUT_BUTTE - rMod + 2, 0)).vis = () => cur.t > 0.5;
+  etiquette(g, '3 modules', '8 m de diamètre × 12 m', () => new THREE.Vector3(-L / 2, rMod + 2, 0)).vis = () => cur.t > 0.15 && cur.t < 0.5;
+  const volume = Math.PI * rMod * rMod * HAB.LONG;
+  CH.push({
+    g, titre: 'Pose des modules', duree: 20,
+    question: 'Trois cylindres posés, puis enterrés : le régolithe devient le mur.',
+    ing: 'Combien de régolithe faut-il déplacer, et combien de temps de chantier sans équipage ?',
+    arc: 'Enterrer, c\'est perdre la vue. Où ouvrir quand même ? La butte est aussi un paysage que l\'on voit en arrivant.',
+    chiffres: [['3 × ' + Math.round(volume) + ' m³', 'volume intérieur brut des modules', '▨'], ['83 × 45 × 11 m', 'emprise et hauteur de la butte', '▨'], ['3 m', 'épaisseur de régolithe au-dessus', '▨'], ['Retraite', 'temps de retour à l\'abri pendant une sortie : une stratégie, pas un rayon fixe', '●']],
+    sources: ['▨ Kibsu : modelisation/generer_habitat.py, sortie habitat_meta.json (3 modules, talus 35°, crête orientée à 104°).', '● B. Griffin, courriel du 27/11/2026 : le retour à pied dépend du relief, de la fatigue, des pannes et des secours ; à chercher dans la littérature.', '▨ Distances de l\'aire et des panneaux : à calculer sur le vrai terrain (MNT), pas encore fait.'],
+    direct: t => [['Étape', t < 0.45 ? 'Pose des modules' : t < 0.8 ? 'Remblai de régolithe' : 'Plan de masse'], ['Régolithe', Math.round(seg(t, 0.45, 0.8) * 100) + ' %']],
+    vue: t => t < 0.8 ? { cam: new THREE.Vector3(70, 32, 80), cible: new THREE.Vector3(0, 0, 0) } : { cam: new THREE.Vector3(-20, 260, 330), cible: new THREE.Vector3(-60, 0, 0) },
+    maj(t) {
+      mods.forEach((m, i) => { const u = lisse(seg(t, 0.05 + i * 0.12, 0.17 + i * 0.12)); m.position.set(m.userData.x, (1 - u) * 60, 0); m.visible = u > 0; });
+      sas.visible = t > 0.4;
+      const r = lisse(seg(t, 0.45, 0.8)); butte.visible = r > 0.01; butte.scale.set(1, Math.max(0.01, r), 1);
+      mb.opacity = t > 0.8 ? 1 - 0.65 * lisse(seg(t, 0.86, 0.95)) : 1; mb.depthWrite = mb.opacity > 0.99;
+      const pm = t > 0.8; aire.visible = A.a.visible = pann.visible = l1.visible = l2.visible = pm;
+    }
+  });
+}
+
+// ---- 5. Cabine pressurisée ----
+const P = { kPa: 101.3 };
+{
+  const g = new THREE.Group(); S.add(g);
+  const coupe = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);    // garde x < 0 : coupe transversale au milieu du module
+  const sansCoupe = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 1000);
+  const plans = [coupe];
+  const lum = new THREE.DirectionalLight(0xffffff, 1.6); lum.position.set(40, 30, 25); g.add(lum);
+  g.add(new THREE.HemisphereLight(0x8a8a8a, 0x222222, 0.7));
+  const interieur = new THREE.PointLight(0xffe2b8, 40, 30, 1.5); interieur.position.set(-3, 2.5, 0); g.add(interieur);
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), mat(0x6f6b63, { roughness: 1 })); sol.rotation.x = -Math.PI / 2; sol.position.y = -rMod; g.add(sol);
+  // coque
+  const mCoque = mat(0xd9d4c7, { side: THREE.DoubleSide, clippingPlanes: plans });
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(rMod, rMod, HAB.LONG, 64, 1, true), mCoque); c.rotation.z = Math.PI / 2; g.add(c);
+  for (let x = -HAB.LONG / 2; x <= HAB.LONG / 2 + 0.01; x += 1.5) { const r = new THREE.Mesh(new THREE.TorusGeometry(rMod - 0.06, 0.06, 6, 48), mat(0xa8a296, { clippingPlanes: plans })); r.rotation.y = Math.PI / 2; r.position.x = x; g.add(r); }
+  const fond = new THREE.Mesh(new THREE.CircleGeometry(rMod, 48), mat(0xcfc9ba, { side: THREE.DoubleSide })); fond.rotation.y = Math.PI / 2; fond.position.x = -HAB.LONG / 2; g.add(fond);
+  const porte = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.08, 8, 32), mat(0x555555)); porte.rotation.y = Math.PI / 2; porte.position.set(-HAB.LONG / 2 + 0.05, -0.6, 0); g.add(porte);
+  // régolithe : volume extrudé + face coupée (poché)
+  const mReg = mat(0x77736b, { roughness: 1, clippingPlanes: plans });
+  const reg = new THREE.Mesh(new THREE.ExtrudeGeometry(profilButte(HAB.BASE[1] / 2, true), { depth: HAB.LONG + 2, bevelEnabled: false, curveSegments: 48 }), mReg);
+  reg.geometry.rotateY(Math.PI / 2); reg.position.x = -HAB.LONG / 2 - 1; g.add(reg);
+  const poche = new THREE.Mesh(new THREE.ShapeGeometry(profilButte(HAB.BASE[1] / 2, true), 48), new THREE.MeshBasicMaterial({ color: 0x4a4740, side: THREE.DoubleSide }));
+  poche.rotation.y = Math.PI / 2; poche.position.x = 0.001; g.add(poche);
+  // plancher et mobilier
+  const yP = -1.6, cordeDemi = Math.sqrt(rMod * rMod - yP * yP);
+  const mBois = mat(0xb49a74, { clippingPlanes: plans }), mBlanc = mat(0xf2ede4, { clippingPlanes: plans }), mGris = mat(0x6b6b6b, { clippingPlanes: plans }), mVert = mat(0x5f7d4a, { clippingPlanes: plans });
+  const pl = new THREE.Mesh(new THREE.BoxGeometry(HAB.LONG, 0.12, cordeDemi * 2), mBois); pl.position.y = yP - 0.06; g.add(pl);
+  const boite = (l, h, p, x, y, z, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(l, h, p), m); b.position.set(x, y, z); g.add(b); return b; };
+  for (let i = 0; i < 2; i++) { boite(2.1, 0.5, 0.95, -4.6 + i * 2.3, yP + 0.35, -2.6, mBlanc); boite(2.1, 0.5, 0.95, -4.6 + i * 2.3, yP + 1.55, -2.3, mBlanc); }
+  boite(1.8, 0.06, 1.0, -1.6, yP + 0.75, 1.3, mBois); boite(0.1, 0.72, 0.1, -1.6, yP + 0.36, 1.3, mGris);
+  for (let i = 0; i < 4; i++) boite(0.25, 0.25, 1.6, -5.4 + i * 0.6, yP + 0.9 + (i % 2) * 0.4, 2.7, mVert);
+  boite(HAB.LONG * 0.4, 0.04, 0.6, -3, 2.6, 0, mat(0xfff1d6, { emissive: 0xffe2b8, emissiveIntensity: 1.2, clippingPlanes: plans }));
+  const pers = (x, z) => { const p = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 1.2, 4, 12), mat(0x2c2c2c, { clippingPlanes: plans })); p.position.set(x, yP + 0.84, z); g.add(p); };
+  pers(-0.8, 0.2); pers(-2.8, -0.9);
+  // flèches : pression intérieure (vers l'extérieur) et poids du régolithe (vers le bas)
+  const fl = [], flR = [];
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, d = new THREE.Vector3(0, Math.sin(a), Math.cos(a)); const f = new THREE.ArrowHelper(d, d.clone().multiplyScalar(rMod - 2.2).add(new THREE.Vector3(0.3, 0, 0)), 2, 0xe4572e, 0.45, 0.3); g.add(f); fl.push(f); }
+  for (let i = -2; i <= 2; i++) { const x0 = i * 1.4, y0 = Math.sqrt(rMod * rMod - x0 * x0); const f = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0.3, y0 + 0.9, x0), 0.5, 0xf2ede4, 0.25, 0.2); g.add(f); flR.push(f); }
+  etiquette(g, 'Pression intérieure', 'pousse la coque vers dehors', new THREE.Vector3(0.3, -2.6, 2.6)).vis = () => cur.t < 0.55;
+  etiquette(g, 'Poids du régolithe', '3 m au-dessus', new THREE.Vector3(0.3, rMod + 2.2, -1)).vis = () => cur.t < 0.55;
+  etiquette(g, 'Couchettes', '', new THREE.Vector3(-4, yP + 2.2, -2.4)).vis = () => cur.t > 0.6;
+  etiquette(g, 'Plantes', '', new THREE.Vector3(-4.5, yP + 1.6, 2.7)).vis = () => cur.t > 0.6;
+  const q = RHO_REG * G_LUNE * HAB.COUV / 1000;   // kPa
+  CH.push({
+    g, titre: 'Cabine pressurisée', duree: 18,
+    question: 'Dedans, l\'air pousse beaucoup plus fort que le régolithe ne pèse.',
+    ing: 'Quelle pression garder dans la cabine ? Plus elle est basse, moins la coque travaille, mais plus il faut d\'oxygène dans l\'air.',
+    arc: 'Le régolithe n\'est pas un poids qui écrase : c\'est un bouclier contre les rayons et les écarts de température. La forme de la pièce suit la pression : un cylindre, un plancher, des rangements dessous.',
+    chiffres: [[q.toFixed(1).replace('.', ',') + ' kPa', 'poids de 3 m de régolithe sur la coque (ρ·g·h)', '▨'], ['101,3 kPa', 'pression de l\'ISS, comme au niveau de la mer', '◇'], ['56,5 kPa', 'atmosphère d\'exploration proposée par la NASA (34 % d\'O₂)', '◇'], ['8 × 12 m', 'un module : plancher posé à 1,6 m sous l\'axe', '▨']],
+    sources: ['◇ NASA, groupe de travail sur les atmosphères d\'exploration (EAWG), 2012 : 56,5 kPa et 34 % d\'oxygène.', '◇ Apollo : cabine à environ 34,5 kPa d\'oxygène pur.', '◇ Lunar Sourcebook (Heiken, Vaniman, French, 1991) : masse volumique du régolithe ≈ 1,5 g/cm³ près de la surface.', '● NASA, Moon Fact Sheet : 1,62 m/s².'],
+    pression: true,
+    direct: t => [['Vue', t < 0.55 ? 'Coupe' : 'Dedans'], ['Pression', P.kPa.toFixed(1).replace('.', ',') + ' kPa']],
+    vue: t => t < 0.55 ? { cam: new THREE.Vector3(48, 6, 0.01), cible: new THREE.Vector3(0, 1, 0) }
+                       : { cam: new THREE.Vector3(3.5, 0.3, 1.8), cible: new THREE.Vector3(-4, -0.3, -0.5) },
+    maj(t) {
+      const dedans = t >= 0.55; plans[0] = dedans ? sansCoupe : coupe;
+      [mCoque, mReg, mBois, mBlanc, mGris, mVert].forEach(m => { m.clippingPlanes = [plans[0]]; });
+      reg.visible = poche.visible = !dedans; fond.visible = true;
+      const k = P.kPa / 101.3, pouls = 1 + Math.sin(performance.now() * 0.004) * 0.06;
+      fl.forEach(f => { f.visible = !dedans; f.setLength(Math.max(0.3, 2 * k * pouls), 0.45, 0.3); });
+      flR.forEach(f => { f.visible = !dedans; f.setLength(Math.max(0.12, 2 * q / 101.3), 0.12, 0.12); });
+      interieur.intensity = dedans ? 40 : 10;
+    }
+  });
+  // réglage de la pression : barres + phrase calculée
+  const champ = document.getElementById('p');
+  function majPression() {
+    P.kPa = +champ.value; const net = P.kPa - q, ratio = P.kPa / q;
+    const F = P.kPa * 1000 * Math.PI * rMod * rMod;          // N sur un fond de 8 m
+    document.getElementById('p-v').textContent = P.kPa.toFixed(1).replace('.', ',');
+    document.getElementById('b-p').style.width = (P.kPa / 101.3 * 100) + '%';
+    document.getElementById('b-q').style.width = (q / 101.3 * 100) + '%';
+    document.getElementById('v-p').textContent = P.kPa.toFixed(1).replace('.', ',') + ' kPa';
+    document.getElementById('v-q').textContent = q.toFixed(1).replace('.', ',') + ' kPa';
+    document.getElementById('p-texte').innerHTML = '▨ L\'air pousse <b>' + ratio.toFixed(0) + ' fois</b> plus que le régolithe ne pèse. Effort sur un fond de 8 m : ≈ <b>' +
+      Math.round(F / 9.81 / 1000).toLocaleString('fr-FR') + ' tonnes</b> (poids terrestre). La coque est tirée, pas écrasée : environ <b>' + Math.round(net * rMod) + ' kN par mètre</b> de paroi (formule de la chaudière, paroi mince).';
+  }
+  champ.oninput = majPression;
+  document.querySelectorAll('.presets button').forEach(b => b.onclick = () => { champ.value = b.dataset.p; majPression(); });
+  majPression();
+}
+
+// =====================================================================================================
+// LECTURE
+// =====================================================================================================
+const cur = { i: 0, t: 0, lecture: true };
+const $ = id => document.getElementById(id);
+$('chap').innerHTML = CH.map((c, i) => '<button type="button" data-i="' + i + '"><b>' + (i + 1) + '</b>' + c.titre + '</button>').join('');
+$('chap').onclick = e => { const b = e.target.closest('button'); if (b) aller(+b.dataset.i); };
+
+function aller(i) {
+  cur.i = (i + CH.length) % CH.length; cur.t = 0; pris = false;
+  const c = CH[cur.i];
+  CH.forEach((k, j) => { k.g.visible = j === cur.i; });
+  $('f-num').textContent = 'Chapitre ' + (cur.i + 1) + ' / ' + CH.length;
+  $('f-titre').textContent = c.titre; $('f-question').textContent = c.question;
+  $('f-ing').textContent = c.ing; $('f-arc').textContent = c.arc;
+  $('f-chiffres').innerHTML = c.chiffres.map(([v, l, m]) => '<div class="chiffre"><b>' + v + '</b><span><i>' + m + '</i>' + l + '</span></div>').join('');
+  $('f-src').innerHTML = c.sources.map(s => '<p>' + s + '</p>').join('');
+  $('reglage').classList.toggle('on', !!c.pression);
+  document.querySelectorAll('#chap button').forEach((b, j) => b.classList.toggle('on', j === cur.i));
+  const v = c.vue(0); cam.position.copy(v.cam); ctl.target.copy(v.cible);
+  try { history.replaceState(null, '', '#' + (cur.i + 1)); } catch (e) { /* rien */ }
+}
+function lire(oui) { cur.lecture = oui; $('b-lire').textContent = oui ? 'Pause' : 'Lire'; }
+$('b-lire').onclick = () => { if (cur.t >= 1) cur.t = 0; lire(!cur.lecture); };
+$('b-prec').onclick = () => aller(cur.i - 1);
+$('b-suiv').onclick = () => aller(cur.i + 1);
+$('b-cadre').onclick = () => { pris = false; };
+$('b-oral').onclick = () => { document.body.classList.toggle('oral'); if (document.body.classList.contains('oral')) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); taille(); };
+$('f-plier').onclick = () => { const f = $('fiche'); f.classList.toggle('ferme'); $('f-plier').textContent = f.classList.contains('ferme') ? '+ déplier' : '— plier'; };
+$('temps').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); cur.t = borne((e.clientX - r.left) / r.width); pris = false; };
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight') aller(cur.i + 1); else if (e.key === 'ArrowLeft') aller(cur.i - 1);
+  else if (e.key === ' ') { e.preventDefault(); $('b-lire').click(); }
+  else if (e.key === 'f' || e.key === 'F') $('b-oral').click();
+  else if (e.key === 'c' || e.key === 'C') pris = false;
+});
+
+function taille() { const w = cv.clientWidth, h = cv.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener('resize', taille);
+new ResizeObserver(taille).observe(cv);
+
+let avant = performance.now();
+function boucle(now) {
+  const dt = Math.min(0.1, (now - avant) / 1000); avant = now;
+  const c = CH[cur.i];
+  if (cur.lecture && cur.t < 1) cur.t = Math.min(1, cur.t + dt / c.duree);
+  c.maj(cur.t);
+  if (!pris) { const v = c.vue(cur.t); cam.position.lerp(v.cam, 0.06); ctl.target.lerp(v.cible, 0.08); }
+  ctl.update(); R.render(S, cam); poserEtiquettes();
+  $('temps-i').style.width = (cur.t * 100) + '%';
+  $('direct').innerHTML = c.direct(cur.t).map(([l, v]) => '<div><span>' + l + '</span><b>' + v + '</b></div>').join('');
+  requestAnimationFrame(boucle);
+}
+const depart = parseInt(location.hash.slice(1), 10);
+aller(depart >= 1 && depart <= CH.length ? depart - 1 : 0); taille(); requestAnimationFrame(boucle);
+</script>
+</body>
+</html>
