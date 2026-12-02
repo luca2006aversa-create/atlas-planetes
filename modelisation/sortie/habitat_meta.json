@@ -1,0 +1,83 @@
+{
+ "repere": "m ; x=est, y=nord, z=haut ; origine = point d'habitat ; z=0 = altitude du point d'habitat",
+ "alt_ref_m": 1957,
+ "lat": -89.4521,
+ "lon": -137.146,
+ "crete_az_deg": 104.1,
+ "params": {
+  "N_MODULES": 3,
+  "DIAM": 8.0,
+  "LONG_MOD": 12.0,
+  "ESPACE": 1.0,
+  "COUVERTURE": 3.0,
+  "TALUS_DEG": 35.0,
+  "SAS": [
+   8.0,
+   5.0,
+   3.0
+  ],
+  "PAS_TERRAIN": 10.0,
+  "RAYON_TERRAIN": 300.0
+ },
+ "derive": {
+  "L_totale_m": 38.0,
+  "haut_butte_m": 11.0,
+  "butte_long_base_m": 83.41925614832653,
+  "butte_larg_base_m": 45.419256148326525,
+  "z_pose_m": -0.28,
+  "relief_terrain_m": [
+   -38.027803893496184,
+   2.0330263077566997
+  ],
+  "volume_module_m3": 603.1857894892403
+ },
+ "u_azimut_deg": 104.1,
+ "v_azimut_deg": 14.099999999999994,
+ "verification_3dm": {
+  "ecrit": {
+   "TERRAIN": 1,
+   "MODULES": 1,
+   "REGOLITHE": 1,
+   "FENETRE_TERRE": 1,
+   "COTES": 11,
+   "SOLEIL": 3,
+   "TERRE": 2
+  },
+  "relu": {
+   "TERRAIN": 1,
+   "MODULES": 1,
+   "REGOLITHE": 1,
+   "FENETRE_TERRE": 1,
+   "SOLEIL": 3,
+   "TERRE": 2,
+   "COTES": 11
+  },
+  "identique": true
+ },
+ "maillages": {
+  "TERRAIN": {
+   "sommets": 3721,
+   "triangles": 7200
+  },
+  "MODULES": {
+   "sommets": 302,
+   "triangles": 588
+  },
+  "REGOLITHE": {
+   "sommets": 8,
+   "triangles": 12
+  },
+  "FENETRE_TERRE": {
+   "sommets": 8,
+   "triangles": 12
+  },
+  "SOLEIL": {
+   "sommets": 64,
+   "triangles": 96
+  },
+  "TERRE": {
+   "sommets": 144,
+   "triangles": 216
+  }
+ }
+}

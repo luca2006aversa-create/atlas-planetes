@@ -1,0 +1,39 @@
+# Cotes scientifiques — habitat lunaire pôle sud
+
+Généré depuis `cotes.json` (python cotes_md.py). Recherche du 2026-11-11, extraits et résumés : **seules les lignes « vérifié » ont été lues sur la page de la source**.
+
+Statuts : vérifié (2) · calcul (4) · à vérifier (11) · à sourcer (7).
+Ne rien dimensionner sur une ligne « à sourcer ».
+
+| Grandeur | Valeur | Unité | Statut | Source | Note |
+|---|---|---|---|---|---|
+| Gravité de surface lunaire | 1.62 | m/s² | **vérifié** | [NASA NSSDC, Moon Fact Sheet (mis à jour 2024-01-11)](https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html) | 0,165 g terrestre |
+| Jour lunaire synodique | 29.53 | jours | **vérifié** | [NASA NSSDC, Moon Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html) | période sidérale 27,3 j |
+| Part du temps au soleil, point d'habitat (œil 3 m) | 90 | % de l'année | **calcul** | Étude du site (atlas/etude, habitat.json « soleil.part »), MNT LOLA 20 m, horizon par lancer de rayons (`atlas/etude/donnees/habitat.json`) | 89 % au sol (plan.json), 97 % en haut d'un mât de 20 m |
+| Poussée de la pression interne sur un fond de module Ø 8 m | 5.09 | MN | **calcul** | calcul : F = P·π·r², P = 101 325 Pa, r = 4 m | traction de la coque par mètre de longueur : P·r = 405 kN/m (cylindre mince, sans coef. de sécurité) |
+| Charge verticale de 3 m de régolithe sur la voûte | 7.3 | kPa | **calcul** | calcul : ρ·g·h = 1500 kg/m³ × 1,62 m/s² × 3 m (ρ = 1,5 g/cm³, hypothèse médiane) | 6,3 à 9,3 kPa pour ρ = 1,3 à 1,92 ; soit ~7 % de la pression interne : le régolithe ne peut PAS contenir la pression, la coque doit être un récipient sous pression ; le régolithe lui est un écran (rayonnement, thermique, micrométéorites) |
+| Masse surfacique de 3 m de régolithe | 450 | g/cm² | **calcul** | calcul : 300 cm × 1,5 g/cm³ | = 4 500 kg/m² ; sert d'entrée à dose.py |
+| Éclairement de la « Connecting Ridge » (Shackleton–de Gerlache) | 92,27 (hauteur 2 m) ; 95,65 (10 m) ; nuits les plus longues ~3-5 j | % de la durée | **à vérifier** | [Gläser et al. 2014, Icarus 243, p. 78 (extrait)](https://elib.dlr.de/94240) | concorde en ordre de grandeur avec l'étude (90 %) ; Mazarico et al. 2011, Icarus 211, 1066-1081, DOI 10.1016/j.icarus.2010.10.030 (non ouvert) pour la méthode LOLA |
+| Densité apparente du régolithe, surface | 1.3 | g/cm³ | **à vérifier** | [Connolly/Carrier, résumé LPSC 2023 (extrait), citant le Lunar Sourcebook](https://ntrs.nasa.gov/api/citations/20220018853/downloads/LPSC%202023%20Abstract_Connolly_Carrier_v2.pdf) | fourchette 1,3-1,6 selon les sources |
+| Densité apparente du régolithe à 10 cm / 100 cm / asymptote | 1,52 / 1,83 / 1,92 | g/cm³ | **à vérifier** | [article NASA (IEEE) citant le Lunar Sourcebook p. 494 (extrait)](https://ntrs.nasa.gov/api/citations/20220014634/downloads/Final%20IEEE%20paper%20formatted%20footnote%20added.pdf) | utilisée dans dose.py : 1,5 g/cm³ (hypothèse médiane) ; Carrier, Olhoeft, Mendell 1991, Lunar Sourcebook, ch. 9 : à consulter |
+| Angle de frottement interne du régolithe | 30-50 (jusqu'à ~55 vers 1 m) | ° | **à vérifier** | [Connolly/Carrier, LPSC 2023 (extrait)](https://ntrs.nasa.gov/api/citations/20220018853/downloads/LPSC%202023%20Abstract_Connolly_Carrier_v2.pdf) | le talus de 35° de l'esquisse est une hypothèse de dessin, pas une valeur sourcée ; angle de repos : à sourcer |
+| Cohésion du régolithe | 0,1-1 en surface ; > 3 sous 0,5-1 m | kPa | **à vérifier** | [arXiv 2511.08503 (extrait) ; LPSC 2023](https://arxiv.org/pdf/2511.08503) |  |
+| Conductivité thermique du régolithe | 0,009-0,013 (Apollo, révisée 1976) ; 7,4e-4 (surface) à 3,4e-3 (~1 m) selon modèle Diviner | W/(m·K) | **à vérifier** | [Langseth et al. 1976, Proc. LSC 7, p. 3143 (via extrait) ; Hayne et al., arXiv 1711.00977](https://arxiv.org/abs/1711.00977) | dépend fortement de la profondeur : isolant très efficace en surface |
+| Température dans les ombres permanentes du pôle sud | ~29 (minimum de mi-journée, taches de fond de cratère) ; ~37-38 (cible LCROSS, Cabeus) | K | **à vérifier** | [Paige et al. 2010, Science 330, 479-482, DOI 10.1126/science.1187726 (page 403 : non lue) ; EurekAlert](https://www.eurekalert.org/news-releases/648084) | la fourchette « 25-40 K » courante n'est PAS confirmée ici |
+| Vitesse d'impact typique des micrométéorites | 20 | km/s | **à vérifier** | [arXiv 1912.00707 (extrait)](https://arxiv.org/pdf/1912.00707) |  |
+| Charge électrostatique / lévitation de la poussière | qualitatif (lévitation possible au terminateur) | — | **à vérifier** | [OSTI 21202192 (extrait)](https://www.osti.gov/biblio/21202192) | pas de valeur en volts retenue ; sas et joints : prévoir une gestion de la poussière |
+| Épaisseur d'écran de régolithe retenue dans les études | ≥ 2 (dose GCR) ; 3 (≈ 100 mSv / 180 j selon un résumé, ARMOR JPL) ; 3-7 (ASCEND 2021) | m | **à vérifier** | [Savage, IAC-24,D3,IP,1,x82864 (résumé) ; NASA Tech Briefs NPO-47686 ; ASCEND 2021 (extraits)](https://iafastro.directory/iac/paper/id/82864/abstract-pdf/IAC-24,D3,IP,1,x82864.brief.pdf) | l'esquisse (3 m) est dans cette fourchette ; voir RAYONNEMENT.md : 3 m protègent bien des éruptions solaires mais peu du GCR |
+| Pression interne de référence de la cabine | 101.3 | kPa (14,7 psia) | **à vérifier** | [NASA OCHMO, notes techniques DCS / ECLSS (extraits)](https://www.nasa.gov/wp-content/uploads/2023/07/eclss-technical-brief-ochmo.pdf) | des pressions réduites (≈ 8-10 psi) sont étudiées : non vérifié dans NASA-STD-3001 ; à fixer avec Brand Griffin |
+| Éclairement solaire (constante solaire, 1 UA) | 1361 | W/m² | **à sourcer** | valeur de la demande ; mesures TSIS-1 / SORCE non ouvertes | au pôle, soleil rasant (≤ ~1,5-2° d'élévation) : l'éclairement sur surface verticale est ~1361·sin(h) sur une surface horizontale, ~1361 sur un mur face au soleil |
+| Densité des grains / densité maximale compactée | à sourcer | g/cm³ | **à sourcer** | — | Lunar Sourcebook |
+| Angle de repos du régolithe (talus stable) | à sourcer | ° | **à sourcer** | — | l'esquisse retient 35° ; à confirmer (Lunar Sourcebook / essais sur simulants type JSC-1A) |
+| Température de surface des crêtes éclairées (jour/nuit) au pôle sud | à sourcer | K | **à sourcer** | — | Diviner (Paige 2010, Williams 2017) : à lire. Soleil rasant => surfaces froides même éclairées |
+| Température du régolithe à ~1 m de profondeur | à sourcer | K | **à sourcer** | — | l'onde diurne s'éteint en dessous de quelques dizaines de cm ; l'onde saisonnière vers ~50 cm (thèse Oxford, extrait). L'hypothèse ~250 K du brief n'est pas confirmée |
+| Flux de micrométéorites | à sourcer | particules/(m²·an) | **à sourcer** | [modèle Grün et al. 1985 (existence seulement) ; LDEX : Horányi et al. 2014, Space Sci. Rev. 185](https://www.cambridge.org/core/journals/international-astronomical-union-colloquium/article/interplanetary-micrometeoroid-flux-and-lunar-primary-and-secondary-microcraters/E76B0552A97BF55DC4AC37F2F7BE0892) | valeur chiffrée non extraite ; régolithe d'écran largement suffisant pour des particules de l'ordre du mm (non chiffré ici) |
+| Taille des grains de poussière lunaire | médiane ~40-70 ; 10-20 % en masse < 20 | µm | **à sourcer** | vulgarisation divergente (non citable) | Lunar Sourcebook / McKay 1991 ; abrasivité : témoignages Apollo (Smithsonian Air & Space) |
+
+## À retenir pour la conception
+
+- La pression interne (≈ 101 kPa) est ~14 fois la charge de 3 m de régolithe (≈ 7 kPa) : la coque est un récipient sous pression (poussée ≈ 5 MN par fond de module Ø 8 m) ; le régolithe est un écran, il ne tient pas la pression.
+- Valeurs d'éclairement : l'étude (90 %) et la littérature (92-96 % pour la Connecting Ridge, Gläser 2014) concordent à quelques points près ; à recouper (hauteur du point, résolution du MNT).
+- Températures de crête éclairée, de régolithe à 1 m et flux de micrométéorites : **à sourcer** avant tout calcul thermique.

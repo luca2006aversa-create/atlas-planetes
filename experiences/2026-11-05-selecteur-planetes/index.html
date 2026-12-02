@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terre · Lune · Mars</title>
+<link rel="icon" type="image/png" href="logo.png">
+<!-- Essai 1 de la zone kibsu. Page autonome : aucune dépendance à SiteScope. -->
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.122.0/Build/Cesium/Cesium.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/cesium@1.122.0/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --encre:#1d2433; --papier:#f6f4ef; --trait:#d9d4c7; --doux:#6b7280; --vif:#e4572e; }
+  html, body { margin:0; height:100%; background:#000; font-family:Inter, system-ui, sans-serif; }
+  #globe { position:absolute; inset:0; }
+  #panneau {
+    position:absolute; top:16px; left:16px; width:280px; max-width:calc(100% - 32px);
+    background:var(--papier); color:var(--encre); border-radius:10px; padding:14px 16px;
+    box-shadow:0 6px 24px rgba(0,0,0,.35); font-size:13px; z-index:10;
+  }
+  h1 { font-size:15px; margin:0 0 10px; font-weight:600; }
+  .corps { display:flex; gap:6px; margin-bottom:12px; }
+  .corps button, .lieux button, .couches button {
+    font:inherit; border:1px solid var(--trait); background:#fff; color:var(--encre);
+    border-radius:6px; padding:6px 9px; cursor:pointer;
+  }
+  .corps button { flex:1; font-weight:500; }
+  .corps button.actif { background:var(--encre); color:#fff; border-color:var(--encre); }
+  .couches button.actif { border-color:var(--vif); color:var(--vif); }
+  h2 { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--doux); margin:10px 0 6px; font-weight:600; }
+  .lieux, .couches { display:flex; flex-wrap:wrap; gap:5px; }
+  #fiche { margin-top:10px; line-height:1.45; color:var(--encre); }
+  #fiche small { color:var(--doux); display:block; margin-top:6px; }
+  #coord { position:absolute; bottom:12px; right:12px; color:#fff; font-size:12px;
+    background:rgba(0,0,0,.5); padding:4px 8px; border-radius:4px; z-index:10; }
+  .cesium-viewer-bottom { display:none; }
+</style>
+</head>
+<body>
+<div id="globe"></div>
+<div id="panneau">
+  <h1>Atlas du système solaire — essai 1</h1>
+  <div class="corps" id="corps"></div>
+  <h2>Fond</h2>
+  <div class="couches" id="couches"></div>
+  <h2>Lieux</h2>
+  <div class="lieux" id="lieux"></div>
+  <div id="fiche"></div>
+</div>
+<div id="coord"></div>
+
+<script>
+// Tuiles en projection géographique (équirectangulaire) : 2 × 1 tuiles au niveau 0.
+// Moon/Mars : NASA Solar System Treks (WMTS, domaine public). Terre : NASA GIBS.
+const trek = (chemin, ext = 'jpg') =>
+  `https://trek.nasa.gov/tiles/${chemin}/1.0.0/default/default028mm/{TileMatrix}/{TileRow}/{TileCol}.${ext}`;
+
+const CORPS = {
+  terre: {
+    nom: 'Terre', rayon: 6378137, rayonPolaire: 6356752, atmosphere: true,
+    couches: [
+      // GIBS en géographique (epsg4326) a une grille décalée (tuile 0 = 288°) : on prend la version Web Mercator.
+      { nom: 'Blue Marble', url: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/2004-08-01/GoogleMapsCompatible_Level8/{TileMatrix}/{TileRow}/{TileCol}.jpeg',
+        taille: 256, max: 8, mercator: true, credit: 'NASA GIBS — Blue Marble' },
+    ],
+    lieux: [
+      { nom: 'Bãi Giữa', lon: 105.86, lat: 21.04, h: 25000, txt: "L'île du fleuve Rouge à Hanoï : le site de travail actuel de SiteScope." },
+      { nom: 'Stockholm', lon: 18.07, lat: 59.33, h: 40000, txt: 'Le deuxième terrain de SiteScope.' },
+    ],
+    fiche: 'Rayon 6 378 km. Jour de 24 h. Ici SiteScope a tout : OSM, satellites, relief, population.',
+  },
+  lune: {
+    nom: 'Lune', rayon: 1737400, atmosphere: false,
+    couches: [
+      { nom: 'LRO WAC (100 m)', url: trek('Moon/EQ/LRO_WAC_Mosaic_Global_303ppd_v02'), taille: 256, max: 8,
+        credit: 'NASA/GSFC/Arizona State University — LROC WAC' },
+      { nom: 'Relief LOLA', url: trek('Moon/EQ/LRO_LOLA_ClrShade_Global_128ppd_v04', 'png'), taille: 256, max: 5,
+        credit: 'NASA/GSFC — LOLA, relief ombré en couleurs' },
+    ],
+    lieux: [
+      { nom: 'Pôle sud (Shackleton)', lon: 0, lat: -89.6, h: 120000, txt: "Cratère de 21 km dont le fond n'est jamais éclairé : glace probable. Ses bords, presque toujours au soleil, sont visés par Artemis." },
+      { nom: 'Apollo 11', lon: 23.47, lat: 0.67, h: 60000, txt: 'Mer de la Tranquillité, 20 juillet 1969. Un repère connu pour juger de la résolution.' },
+      { nom: 'Marius Hills', lon: -56.8, lat: 14.1, h: 80000, txt: "Un puits ouvre sur un tube de lave : un abri naturel contre les radiations et l'écart de températures." },
+    ],
+    fiche: "Rayon 1 737 km. Un jour lunaire dure 29,5 jours terrestres. Pas d'air ni d'eau qui coule, pas d'OSM : il ne reste que l'image et le relief.",
+  },
+  mars: {
+    nom: 'Mars', rayon: 3396190, rayonPolaire: 3376200, atmosphere: false,
+    couches: [
+      { nom: 'Viking couleur (232 m)', url: trek('Mars/EQ/Mars_Viking_MDIM21_ClrMosaic_global_232m'), taille: 256, max: 7,
+        credit: 'NASA/USGS — Viking MDIM 2.1' },
+      { nom: 'Relief MOLA', url: trek('Mars/EQ/Mars_MGS_MOLA_ClrShade_merge_global_463m'), taille: 256, max: 7,
+        credit: 'NASA/GSFC — MOLA, relief ombré en couleurs' },
+    ],
+    lieux: [
+      { nom: 'Jezero', lon: 77.45, lat: 18.44, h: 150000, txt: "Ancien lac et son delta fossile, exploré par Perseverance. Un « ancien lit » de fleuve, comme ceux du fleuve Rouge." },
+      { nom: 'Gale', lon: 137.4, lat: -5.4, h: 250000, txt: 'Cratère de 154 km et mont Sharp, gravi par Curiosity depuis 2012.' },
+      { nom: 'Olympus Mons', lon: -133.8, lat: 18.65, h: 1200000, txt: 'Le plus grand volcan connu : 22 km de haut, 600 km de large.' },
+      { nom: 'Valles Marineris', lon: -70, lat: -8, h: 2500000, txt: 'Canyons sur 4 000 km, jusqu’à 7 km de profondeur.' },
+    ],
+    fiche: "Rayon 3 396 km. Jour de 24 h 39. Atmosphère ténue, tempêtes de poussière, glace sous la surface à certaines latitudes.",
+  },
+};
+
+let viewer = null, corpsActif = null, coucheActive = 0;
+
+function creerViewer(cle) {
+  const c = CORPS[cle];
+  const ell = new Cesium.Ellipsoid(c.rayon, c.rayon, c.rayonPolaire || c.rayon);
+  if ('default' in Cesium.Ellipsoid) Cesium.Ellipsoid.default = ell;
+  if (viewer) viewer.destroy();
+  viewer = new Cesium.Viewer('globe', {
+    ellipsoid: ell, globe: new Cesium.Globe(ell), baseLayer: false,
+    animation:false, timeline:false, geocoder:false, homeButton:false, sceneModePicker:false,
+    baseLayerPicker:false, navigationHelpButton:false, fullscreenButton:false, infoBox:false,
+    selectionIndicator:false, skyAtmosphere: c.atmosphere ? new Cesium.SkyAtmosphere(ell) : false,
+  });
+  viewer.scene.globe.showGroundAtmosphere = c.atmosphere;
+  viewer.scene.globe.enableLighting = false;            // pas de nuit : on veut lire la surface
+  viewer.scene.globe.dynamicAtmosphereLighting = false;
+  if (viewer.scene.skyAtmosphere) viewer.scene.skyAtmosphere.dynamicLighting = Cesium.DynamicAtmosphereLightingType.NONE;
+  viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString('#222');
+  viewer.scene.moon && (viewer.scene.moon.show = false);
+  viewer.scene.sun && (viewer.scene.sun.show = false);
+  viewer.scene.screenSpaceCameraController.minimumZoomDistance = 2000;
+
+  const h = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
+  h.setInputAction((m) => {
+    const p = viewer.camera.pickEllipsoid(m.endPosition, ell);
+    if (!p) return;
+    const g = ell.cartesianToCartographic(p);
+    const lat = Cesium.Math.toDegrees(g.latitude), lon = Cesium.Math.toDegrees(g.longitude);
+    document.getElementById('coord').textContent =
+      `${c.nom} · ${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? 'N' : 'S'} · ${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? 'E' : 'O'}`;
+  }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
+  return ell;
+}
+
+function poserCouche(i) {
+  const c = CORPS[corpsActif], l = c.couches[i];
+  coucheActive = i;
+  viewer.imageryLayers.removeAll();
+  const ell = viewer.scene.globe.ellipsoid;
+  viewer.imageryLayers.addImageryProvider(new Cesium.WebMapTileServiceImageryProvider({
+    url: l.url, layer: 'x', style: 'default', format: 'image/jpeg', tileMatrixSetID: 'default028mm',
+    tilingScheme: l.mercator ? new Cesium.WebMercatorTilingScheme({ ellipsoid: ell })
+                             : new Cesium.GeographicTilingScheme({ ellipsoid: ell }),
+    tileWidth: l.taille, tileHeight: l.taille, maximumLevel: l.max, credit: l.credit,
+  }));
+  document.querySelectorAll('#couches button').forEach((b, j) => b.classList.toggle('actif', j === i));
+  document.getElementById('fiche').innerHTML = `${c.fiche}<small>Source : ${l.credit}</small>`;
+}
+
+function allerA(lieu, duree = 3) {
+  viewer.camera.flyTo({
+    destination: Cesium.Cartesian3.fromDegrees(lieu.lon, lieu.lat, lieu.h, viewer.scene.globe.ellipsoid),
+    duration: duree,
+  });
+  const c = CORPS[corpsActif];
+  document.getElementById('fiche').innerHTML =
+    `<b>${lieu.nom}</b> — ${lieu.txt}<small>Source : ${c.couches[coucheActive].credit}</small>`;
+}
+
+function choisirCorps(cle) {
+  corpsActif = cle;
+  const c = CORPS[cle];
+  creerViewer(cle);
+  document.querySelectorAll('#corps button').forEach(b => b.classList.toggle('actif', b.dataset.cle === cle));
+  document.getElementById('couches').innerHTML = '';
+  c.couches.forEach((l, i) => {
+    const b = document.createElement('button'); b.textContent = l.nom; b.onclick = () => poserCouche(i);
+    document.getElementById('couches').appendChild(b);
+  });
+  document.getElementById('lieux').innerHTML = '';
+  c.lieux.forEach(l => {
+    const b = document.createElement('button'); b.textContent = l.nom; b.onclick = () => allerA(l);
+    document.getElementById('lieux').appendChild(b);
+  });
+  poserCouche(0);
+  // Arrivée : vue globale à 3 rayons, puis on garde le globe entier à l'écran.
+  viewer.camera.setView({ destination: Cesium.Cartesian3.fromDegrees(c.lieux[0].lon, 15, c.rayon * 3.2, viewer.scene.globe.ellipsoid) });
+}
+
+Object.entries(CORPS).forEach(([cle, c]) => {
+  const b = document.createElement('button'); b.textContent = c.nom; b.dataset.cle = cle;
+  b.onclick = () => choisirCorps(cle);
+  document.getElementById('corps').appendChild(b);
+});
+choisirCorps('lune');
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{
+ "AVERTISSEMENT": "indicatif, non destiné à la sécurité",
+ "hypotheses": {
+  "RHO": 1.5,
+  "H0_min": 110.0,
+  "H0_max": 380.0,
+  "R_INF": 0.3,
+  "LAMBDA": 80.0,
+  "LAMBDA_SEP": 4.0
+ },
+ "limites_mSv": {
+  "ICRP 103 travailleur (20 mSv/an en moyenne)": 20.0,
+  "NASA-STD-3001 carrière (600 mSv, tous âges)": 600.0
+ },
+ "resultats": [
+  {
+   "couverture_m": 0.0,
+   "epaisseur_zenith_g_cm2": 0,
+   "epaisseur_moyenne_dir_m": 0.0,
+   "epaisseur_min_dir_m": 0.0,
+   "f_gcr_moyen": 1.0,
+   "f_horizon": 1.0,
+   "dose_mSv_an_min": 110,
+   "dose_mSv_an_max": 380,
+   "sep_transmis_relatif": 1.0
+  },
+  {
+   "couverture_m": 0.5,
+   "epaisseur_zenith_g_cm2": 75,
+   "epaisseur_moyenne_dir_m": 3.42,
+   "epaisseur_min_dir_m": 0.5,
+   "f_gcr_moyen": 0.722,
+   "f_horizon": 1.0,
+   "dose_mSv_an_min": 79,
+   "dose_mSv_an_max": 274,
+   "sep_transmis_relatif": 0.0
+  },
+  {
+   "couverture_m": 1.0,
+   "epaisseur_zenith_g_cm2": 150,
+   "epaisseur_moyenne_dir_m": 4.39,
+   "epaisseur_min_dir_m": 1.0,
+   "f_gcr_moyen": 0.707,
+   "f_horizon": 1.0,
+   "dose_mSv_an_min": 78,
+   "dose_mSv_an_max": 269,
+   "sep_transmis_relatif": 0.0
+  },
+  {
+   "couverture_m": 2.0,
+   "epaisseur_zenith_g_cm2": 300,
+   "epaisseur_moyenne_dir_m": 6.3,
+   "epaisseur_min_dir_m": 2.0,
+   "f_gcr_moyen": 0.701,
+   "f_horizon": 1.0,
+   "dose_mSv_an_min": 77,
+   "dose_mSv_an_max": 266,
+   "sep_transmis_relatif": 0.0
+  },
+  {
+   "couverture_m": 3.0,
+   "epaisseur_zenith_g_cm2": 450,
+   "epaisseur_moyenne_dir_m": 8.18,
+   "epaisseur_min_dir_m": 3.0,
+   "f_gcr_moyen": 0.7,
+   "f_horizon": 1.0,
+   "dose_mSv_an_min": 77,
+   "dose_mSv_an_max": 266,
+   "sep_transmis_relatif": 0.0
+  },
+  {
+   "couverture_m": 5.0,
+   "epaisseur_zenith_g_cm2": 750,
+   "epaisseur_moyenne_dir_m": 11.87,
+   "epaisseur_min_dir_m": 5.0,
+   "f_gcr_moyen": 0.7,
+   "f_horizon": 1.0,
+   "dose_mSv_an_min": 77,
+   "dose_mSv_an_max": 266,
+   "sep_transmis_relatif": 0.0
+  }
+ ]
+}
